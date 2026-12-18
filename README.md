@@ -1,42 +1,29 @@
-# Scry-Security
+# Scry Security | Investigating suspicious activity on Windows
 
-<img src="src/scry_security/dashboard/static/logo.svg" alt="Scry-Security crystal logo" width="96">
+I built Scry in **Python** to help me answer a question that comes up when reviewing login activity. After several failed attempts, did anyone actually get in?
 
-**See what others don't.**
+In one [sample log](sample_logs/linux/suspicious/brute_force.txt), five failed SSH logins are followed by a successful one. Scry flags both the repeated failures and the successful login that followed. I'd check the account, source address and timing with the owner before deciding whether someone broke in.
 
-Windows-first defensive security monitoring in Python. Windows and Linux
-collectors translate native records into a shared UTC schema, 25 configurable
-YAML detections, evidence-backed alerts and saved investigations.
+![Scry dashboard with 27 synthetic events, nine alerts and three saved incidents](screenshots/lab-overview.png)
 
-**Windows-first release candidate · 1.0.0rc1 · MIT.** Windows 10/11 are the primary
-target platforms; native verification has run on Windows 11. Linux functionality
-is experimental until genuine native authentication collection can be verified.
-The shared architecture and Windows/Ubuntu automated tests remain supported.
-No Ubuntu VM is required for this release. See the evidence and remaining gates
-in the [release checklist](docs/release_checklist.md). No final v1.0 release is claimed.
+*I used the [demo script](scripts/seed_demo.py) to load fictional activity. The nine alerts are leads to review. Several can come from the same sequence of events.*
 
-![Dashboard displaying actual stored synthetic lab evidence](screenshots/dashboard-overview.jpg)
+[Try the demo](#try-a-synthetic-investigation) · [Read a sample investigation](incident_reports/) · [See what I tested](docs/release_checklist.md)
 
-## What it does
+## How I turned logs into alerts
 
-- Parses Windows Security, PowerShell and Defender XML and Linux authentication,
-  account, sudo and journal records; preserves available native evidence.
-- Correlates authentication failures, multiple accounts and success after failure;
-  reviews account, privilege, service, task and process activity against explicit
-  host policy. Findings are investigation leads, not confirmed compromise.
-- Analyses psutil connection snapshots and optional offline PCAP/DNS metadata.
-  Collection never starts packet capture automatically.
-- Stores events, alert status history, incident snapshots and source checkpoints
-  in SQLite through SQLAlchemy.
-- Provides a token-protected local FastAPI dashboard with filters, charts,
-  investigation views and JSON/CSV/HTML exports.
-- Compares explicitly approved SHA-256 file baselines for creation, modification
-  and deletion without collecting file contents.
+1. **Python** reads Windows Event Log records and Linux log files. I gave them a [common format](docs/event_schema.md) and put the times in UTC so I could compare events from different sources.
+2. I put the **25 detection rules** in [YAML](docs/detection_logic.md), a text format that lets me change a threshold without rewriting the Python code. The rules can look for patterns across events, including attempts against several accounts.
+3. I used **SQLAlchemy** to save events, alerts and investigation history in a local **SQLite** database. Scry remembers where it stopped reading logs so it can pick up after a restart.
+4. **FastAPI** connects the database to a local web dashboard. I can filter by host or severity, review the original records, update an alert and export the investigation as HTML, CSV or JSON.
 
-The shared core uses Python 3.12+. Windows 10/11 are primary targets;
-Ubuntu/Debian adapters remain experimental.
-Native collection depends on source availability, audit policy and permissions.
-Mocked collectors and fixtures do not establish native compatibility.
+I also added [file monitoring](docs/file_integrity.md). Scry calculates a SHA-256 fingerprint for each approved file and compares it with a saved copy of the fingerprint. This lets me spot changes without saving the file contents.
+
+## What I tested
+
+**Version 1.0.0rc1 is a release candidate.** I tested live collection on Windows 11, including successful sign-ins (4624), failed sign-ins (4625) and special privileges assigned at sign-in (4672). I also checked that restarting preserved the last collection position.
+
+Automated tests cover examples that should and shouldn't trigger each rule. Native Windows 10 collection, remote login sequences with a real source IP and long-running operation still need testing. Linux collection is experimental. The [verification notes](docs/native_auth_verification.md) explain the difference between replaying samples and reading live logs.
 
 ## Install
 
@@ -77,10 +64,7 @@ previous demonstration. It creates disposable file-change evidence; it reads no
 real authentication logs. Linux equivalents and a recruiter walkthrough are in
 [the demonstration guide](docs/demonstration.md).
 
-For example, five synthetic SSH failures followed by success produce both a
-repeated-failure finding and a success-after-failure finding. The records support
-investigation; owner verification and surrounding telemetry determine intent.
-Read the three [example investigations](incident_reports/) in JSON, CSV and HTML.
+[Browse the three sample investigations](incident_reports/) or [see an exported HTML report](screenshots/incident-report-html.jpg).
 
 ## Architecture
 
@@ -94,12 +78,6 @@ flowchart LR
     S --> A[Authenticated local FastAPI dashboard]
     S --> R[Saved incident snapshots / JSON, CSV, HTML]
 ```
-
-OS-specific collectors handle acquisition; shared parsers, detection, storage and
-reporting avoid duplicating security logic. The stack uses Pydantic, FastAPI,
-SQLAlchemy, SQLite, Uvicorn, psutil and self-hosted Chart.js. Optional pywin32 and
-Scapy stay at the acquisition boundary. See [architecture](docs/architecture.md)
-and the staged [learning roadmap](docs/roadmap.md).
 
 ## Configure and extend
 
@@ -139,22 +117,6 @@ protect the database, tokens and exports, and never commit operational telemetry
 The API binds to loopback and requires a bearer token; it is not a multi-user
 remote SIEM. See [the security model](docs/security_model.md).
 
-Verified on native Windows 11: Security/System acquisition, genuine 4624/4625/4672
-handling, raw evidence persistence, repeat collection and restart checkpoints.
-Private native test evidence is retained locally. Remote correlation requires an
-actual source IP; the default local rule has a ten-failure threshold.
-Verified through automated tests only: full 25-rule positive/negative coverage,
-other Windows event mappings and many error branches. Experimental on Linux:
-auth-file/journal acquisition, with native OS telemetry still unverified.
-Not yet verified: native Windows 10, remote-IP failure/success correlation and
-long-duration operation. See the checklist for exact evidence and feature status.
-Implemented: the shared pipeline, dashboard, reporting, explicit polling and file
-comparison. Planned: final v1.0 approval,
-installation/service hardening, broader telemetry and a future PostgreSQL option.
-There is no full Sigma compatibility, automatic remediation, lossless collection
-guarantee or live packet capture. ATT&CK mappings describe relevant behaviour,
-not attribution or proof of compromise.
+I designed this for one person working locally. Scry doesn't automatically block accounts or start a packet capture. It can review [saved network activity](docs/network_analysis.md). Logs can be incomplete if the operating system doesn't record an event or the collector lacks permission.
 
-Licensed under [MIT](LICENSE). The bundled Chart.js distribution retains its MIT
-notice. [Release gates](docs/release_checklist.md) track the evidence still needed
-for a professional v1.0 claim.
+[Roadmap](docs/roadmap.md) · [Release checklist](docs/release_checklist.md) · [MIT licence](LICENSE). Chart.js retains its own MIT notice.
