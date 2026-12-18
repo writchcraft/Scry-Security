@@ -340,6 +340,52 @@ async function events() {
 }
 async function rules() {
   const data = await api("/api/rules");
+  const panel = $("coverage-panel");
+  panel.hidden = state.view !== "coverage";
+  if (panel.hidden) return renderRules(data);
+
+  const labels = {
+    T1110: "Repeated login attempts", T1098: "Account changes",
+    "T1548.003": "Sudo activity", "T1059.001": "PowerShell",
+    "T1685.005": "Windows log clearing",
+  };
+  const platform = el("select");
+  platform.setAttribute("aria-label", "Filter coverage by operating system");
+  for (const os of ["all", "windows", "linux"])
+    platform.add(new Option(os === "all" ? "All platforms" : os, os));
+  const heading = el("div", null, "coverage-heading");
+  const counts = el("h2");
+  heading.append(counts, platform);
+  const tiles = el("div", null, "coverage-tiles");
+  const detail = el("h3");
+  panel.replaceChildren(heading, tiles, el("p",
+    "Catalogue mappings only · Synthetic rules tested in the release suite · Native detection not established by a mapping",
+    "muted"), detail);
+  function update() {
+    const { rows, groups, gaps } = coverageSummary(data, platform.value);
+    counts.textContent = groups.size + " techniques · " + (rows.length - gaps.length) +
+      " of " + rows.length + " rules mapped";
+    tiles.replaceChildren();
+    const buckets = [...groups].sort((a,b) => b[1].length - a[1].length);
+    buckets.push(["Unmapped", gaps]);
+    for (const [id, list] of buckets) {
+      const button = el("button");
+      button.append(el("code", id), el("strong", labels[id] || (id === "Unmapped" ? "Review gaps" : id)),
+        el("span", list.length + (list.length === 1 ? " rule" : " rules")));
+      button.onclick = () => {
+        for (const tile of tiles.children) tile.setAttribute("aria-pressed", String(tile === button));
+        detail.textContent = id + " · " + (labels[id] || "Detection rules");
+        renderRules(list);
+      };
+      tiles.append(button);
+    }
+    tiles.firstChild.click();
+  }
+  platform.onchange = update;
+  update();
+}
+
+function renderRules(data) {
   $("rule-cards").replaceChildren();
   for (const rule of data) {
     const card = el("article", null, "panel");
@@ -356,6 +402,9 @@ async function rules() {
       el("p", `False positives: ${rule.false_positives}`),
       el("p", `Investigate: ${rule.investigation}`),
     );
+    if (state.view === "coverage") {
+      card.append(el("p", "Release tests: synthetic scenarios · Native rule validation: unconfirmed", "muted"));
+    }
     $("rule-cards").append(card);
   }
 }
@@ -720,6 +769,7 @@ const titles = {
   network: "Network analysis",
   files: "File integrity",
   reports: "Incident reports",
+  coverage: "MITRE ATT&CK coverage",
   rules: "Detection rules",
   settings: "Workspace settings",
 };
@@ -727,6 +777,12 @@ async function refresh() {
   message();
   const view = state.view;
   $("view-title").textContent = titles[view];
+  const coverage = view === "coverage";
+  $("view-description").textContent = coverage
+    ? "Explore the behaviour each rule looks for. Select a technique to review its detection logic."
+    : "An evidence-led view of your stored security activity.";
+  for (const item of [$("data-mode"), document.querySelector('label[for="data-mode"]'),
+    $("data-notice"), $("os-filter").closest("details")]) item.hidden = coverage;
   $("data-notice").textContent =
     $("data-mode").value === "true"
       ? "Synthetic lab evidence. Findings describe scenarios, not real incidents."
@@ -747,7 +803,7 @@ async function refresh() {
   ) {
     $("events-view").hidden = false;
     await events();
-  } else if (["rules", "detection"].includes(view)) {
+  } else if (["rules", "detection", "coverage"].includes(view)) {
     $("rules-view").hidden = false;
     await rules();
   } else if (view === "reports") {
