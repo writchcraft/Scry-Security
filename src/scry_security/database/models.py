@@ -91,3 +91,20 @@ class IntegrityScanRecord(Base):
     baseline_id: Mapped[str] = mapped_column(ForeignKey("file_baselines.baseline_id"), index=True)
     timestamp: Mapped[str] = mapped_column(String(40), index=True)
     payload: Mapped[dict] = mapped_column(JSON)
+
+
+class CaseRecord(Base):
+    __tablename__ = "investigation_cases"
+    case_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    synthetic: Mapped[bool] = mapped_column(Boolean, index=True)
+    updated: Mapped[str] = mapped_column(String(40), index=True)
+    revision: Mapped[int]
+    payload: Mapped[dict] = mapped_column(JSON)
+
+
+class CaseAlert(Base):
+    __tablename__ = "case_alerts"
+    case_id: Mapped[str] = mapped_column(
+        ForeignKey("investigation_cases.case_id"), primary_key=True
+    )
+    alert_id: Mapped[str] = mapped_column(ForeignKey("alerts.alert_id"), primary_key=True)

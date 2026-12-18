@@ -573,3 +573,21 @@ dialog form {
 .coverage-tiles code {color:var(--accent)}
 .coverage-tiles button:last-child code {color:var(--warning)}
 .coverage-tiles span {color:#a6bad0}
+
+.case-grid {display:grid;grid-template-columns:minmax(220px,27%) 1fr;gap:28px}
+.case-list {display:flex;flex-direction:column;gap:10px}
+.case-list button,.case-alert {text-align:left;overflow-wrap:anywhere;padding:15px}
+.case-list button[aria-pressed=true] {border-color:var(--accent);background:#10314a}
+.case-list small {display:block;margin-top:6px;color:#b5cadd}
+.case-detail {min-width:0;overflow-wrap:anywhere}
+.case-detail h2 {font-size:23px;margin:8px 0}
+.case-alert {display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;flex-wrap:wrap}
+.case-alert small,.case-entry small {margin-left:auto;color:#adc2d9}
+.case-entry {border-left:2px solid var(--accent);background:var(--secondary);padding:14px 18px;margin:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.case-entry p {width:100%;white-space:pre-wrap;margin:0}
+.case-form {display:grid;gap:12px;margin:24px 0}
+.case-form label {display:block}
+.case-form select,.case-form textarea,.case-form input {display:block;width:100%;margin-top:5px}
+.case-form fieldset {border:1px solid var(--border);max-height:260px;overflow:auto;min-width:0}
+.case-form input[type=checkbox] {display:inline;width:auto;margin-right:10px}
+@media(max-width:850px){.case-grid {grid-template-columns:1fr}}

@@ -10,6 +10,21 @@ In one [sample log](sample_logs/linux/suspicious/brute_force.txt), five failed S
 
 [Try the demo](#try-a-synthetic-investigation) · [Read a sample investigation](incident_reports/) · [See what I tested](docs/release_checklist.md)
 
+## How I investigate several alerts together
+
+In the sample SSH log, five failed logins and a successful one trigger separate alerts. I built **Investigation Cases** so I can review those alerts together, record what I've checked and come back to the same evidence later.
+
+![Synthetic SSH investigation with two linked alerts, an analyst note and a status change](screenshots/cases.png)
+
+1. Choose **Synthetic lab data**, open **Investigation Cases** and select **New case**.
+2. Give the case a title, select related alerts, then enter your name and an opening note. Select an alert in the saved case to review its underlying events.
+3. Add a note when you move the case to investigating, resolved, false positive or closed. The activity log keeps the author label, timestamp and status of each update.
+4. Select **Save incident snapshot** to preserve this revision in **Incident Reports**. You can export it as HTML, JSON or CSV. Subsequent case edits leave the snapshot unchanged.
+
+I used [FastAPI and SQLAlchemy](src/scry_security/api/cases.py) to store cases in SQLite. Updating one leaves the original alert statuses alone. The API rejects outdated edits and keeps lab evidence separate from real activity.
+
+The dashboard offers the latest 1,000 alerts in the selected evidence mode. Choose up to 100 when you open the case. That selection stays fixed. Analyst names are self-reported in this single-user tool. A closed case exports as resolved, with its original status in the report summary. The snapshot includes up to 16,000 characters of activity and rejects longer histories.
+
 ## What do the rules cover?
 
 I added an **ATT&CK Coverage** view to see which behaviours my detection rules look for. MITRE ATT&CK gives common techniques an identifier so I can trace a rule back to the behaviour it describes.

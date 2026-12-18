@@ -104,3 +104,54 @@ def test_alert_investigation_and_filters(client):
     assert client.get("/api/events?limit=1001", headers=auth()).status_code == 422
     assert client.get("/api/alerts?since=2026-01-01T00:00:00", headers=auth()).status_code == 422
     assert client.get("/api/alerts?hostname=%27%20OR%201%3D1--", headers=auth()).json() == []
+
+
+def test_case_history_and_stale_edits(client):
+    path = "/api/cases"
+    assert client.get(path).status_code == 401
+    alerts = client.get("/api/alerts", headers=auth()).json()
+    ids = [a["alert_id"] for a in alerts]
+    assert len(ids) == 2
+    body = dict(title="Sign-in review", alert_ids=ids, analyst="Review", note="Start")
+    assert client.post(path, json=body).status_code == 401
+    assert client.post(path, json=dict(body, alert_ids=ids * 2), headers=auth()).status_code == 422
+    saved = client.post(path, json=body, headers=auth()).json()
+    assert len(saved["alerts"]) == 2
+    url = path + "/" + saved["case_id"]
+    update = dict(analyst="Review", status="investigating", note="Check owner", revision=1)
+    assert client.patch(url, json=update).status_code == 401
+    assert client.patch(url, json=update, headers=auth()).json()["revision"] == 2
+    assert client.patch(url, json=update, headers=auth()).status_code == 409
+    assert (
+        client.patch(url, json=dict(update, revision=2, note="  "), headers=auth()).status_code
+        == 422
+    )
+    assert client.get(path + "?synthetic=false", headers=auth()).json() == []
+    case = client.get(path + "?synthetic=true", headers=auth()).json()[0]
+    assert [e["note"] for e in case["history"]] == ["Start", "Check owner"]
+    assert client.get("/api/alerts", headers=auth()).json() == alerts
+
+
+def test_mixed_case_is_rejected(tmp_path):
+    from scry_security.database.models import AlertRecord
+
+    database = Database(tmp_path / "mixed.sqlite")
+    try:
+        store = Store(database)
+        root = Path(__file__).resolve().parents[2]
+        result = replay_file(
+            root / "sample_logs/linux/suspicious/brute_force.txt",
+            format="linux",
+            rules=load_rules(),
+            synthetic=True,
+        )
+        store.ingest(result.events, load_rules())
+        with TestClient(create_app(store, TOKEN)) as api:
+            ids = [a["alert_id"] for a in api.get("/api/alerts", headers=auth()).json()]
+            with database.sessions.begin() as db:
+                db.get(AlertRecord, ids[0]).synthetic = False
+            body = dict(title="Mixed", analyst="Test", note="Test", alert_ids=ids)
+            assert api.post("/api/cases", headers=auth(), json=body).status_code == 422
+            assert api.get("/api/cases", headers=auth()).json() == []
+    finally:
+        database.close()

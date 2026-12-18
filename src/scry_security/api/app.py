@@ -16,6 +16,7 @@ from sqlalchemy import func, select
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from scry_security.alerts.manager import AlertStatus
+from scry_security.api.cases import case_router
 from scry_security.api.security import RequestBudgetMiddleware
 from scry_security.core.event_schema import SecurityEvent
 from scry_security.database.models import AlertRecord, EventRecord, HostRecord, IncidentRecord
@@ -81,6 +82,7 @@ def create_app(store: Store, token: str) -> FastAPI:
         return FileResponse(str(assets.joinpath("index.html")))
 
     auth = [Depends(authenticate)]
+    app.include_router(case_router(store), dependencies=auth)
 
     @app.get("/api/summary", dependencies=auth)
     def summary(synthetic: bool | None = None):
