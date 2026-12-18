@@ -1,6 +1,6 @@
 # Windows-first v1.0.0 release checklist
 
-**Recommendation: NO-GO for final v1.0.0; continue as 1.0.0rc1.** Windows 10/11
+**Recommendation: NO-GO for final v1.0.0; continue as 1.0.0rc2.** Windows 10/11
 are primary targets. Native Windows 10 qualification and native positive coverage
 of shipped authentication thresholds remain open. Linux native authentication is
 experimental and is not a Windows-first release blocker. No Ubuntu VM is required.
