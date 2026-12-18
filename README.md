@@ -2,6 +2,8 @@
 
 I built Scry in **Python** to help me answer a question that comes up when reviewing login activity. After several failed attempts, did anyone actually get in?
 
+[Release candidate v1.0.0rc2](https://github.com/writchcraft/Scry-Security/releases/tag/v1.0.0rc2) · [Open a case](#how-i-investigate-several-alerts-together) · [Review ATT&CK coverage](#what-do-the-rules-cover) · [Install](#install)
+
 In one [sample log](sample_logs/linux/suspicious/brute_force.txt), five failed SSH logins are followed by a successful one. Scry flags both the repeated failures and the successful login that followed. I'd check the account, source address and timing with the owner before deciding whether someone broke in.
 
 ![Scry dashboard with 27 synthetic events, nine alerts and three saved incidents](screenshots/lab-overview.png)
@@ -20,6 +22,8 @@ In the sample SSH log, five failed logins and a successful one trigger separate 
 2. Give the case a title, select related alerts, then enter your name and an opening note. Select an alert in the saved case to review its underlying events.
 3. Add a note when you move the case to investigating, resolved, false positive or closed. The activity log keeps the author label, timestamp and status of each update.
 4. Select **Save incident snapshot** to preserve this revision in **Incident Reports**. You can export it as HTML, JSON or CSV. Subsequent case edits leave the snapshot unchanged.
+
+For a quick walkthrough, select **Repeated authentication failures** and **Success after repeated failures** for the same `linux-lab` host. The two alerts share evidence. Open each one and compare the account and timestamps before writing a conclusion. In **ATT&CK Coverage**, you can see why the failed attempts map to T1110 while the successful sign-in alone doesn't establish credential theft.
 
 I used [FastAPI and SQLAlchemy](src/scry_security/api/cases.py) to store cases in SQLite. Updating one leaves the original alert statuses alone. The API rejects outdated edits and keeps lab evidence separate from real activity.
 
@@ -48,7 +52,7 @@ I also added [file monitoring](docs/file_integrity.md). Scry calculates a SHA-25
 
 ## What I tested
 
-**Version 1.0.0rc1 is a release candidate.** I tested live collection on Windows 11, including successful sign-ins (4624), failed sign-ins (4625) and special privileges assigned at sign-in (4672). I also checked that restarting preserved the last collection position.
+**Version 1.0.0rc2 is a release candidate.** I tested live collection on Windows 11, including successful sign-ins (4624), failed sign-ins (4625) and special privileges assigned at sign-in (4672). I also checked that restarting preserved the last collection position.
 
 Automated tests cover examples that should and shouldn't trigger each rule. Native Windows 10 collection, remote login sequences with a real source IP and long-running operation still need testing. Linux collection is experimental. The [verification notes](docs/native_auth_verification.md) explain the difference between replaying samples and reading live logs.
 

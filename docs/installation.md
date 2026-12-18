@@ -57,13 +57,13 @@ into a new virtual environment (choose a new directory each time):
 .\.venv\Scripts\python.exe -m build
 python -m venv data\candidate-venv
 .\data\candidate-venv\Scripts\python.exe -m pip install --upgrade pip
-.\data\candidate-venv\Scripts\python.exe -m pip install "dist\scry_security-1.0.0rc1-py3-none-any.whl[windows,packet-analysis]"
+.\data\candidate-venv\Scripts\python.exe -m pip install "dist\scry_security-1.0.0rc2-py3-none-any.whl[windows,packet-analysis]"
 .\data\candidate-venv\Scripts\scry-security.exe --version
 .\data\candidate-venv\Scripts\scry-security.exe --check
 .\data\candidate-venv\Scripts\python.exe -m pip check
 ```
 
-The release candidate is `1.0.0rc1`; installing it does not publish or approve
+The release candidate is `1.0.0rc2`; installing it does not publish or approve
 `1.0.0`. Keep collectors and the dashboard in separate processes. Run the
 dashboard unelevated; elevate only a bounded collector when required.
 
