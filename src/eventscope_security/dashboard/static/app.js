@@ -52,6 +52,8 @@ async function api(path, options = {}) {
       ...options.headers,
     },
   });
+  if (response.status === 409 && path.startsWith("/api/cases"))
+    throw new Error("Another edit was saved. Copy your note and refresh this case.");
   if (!response.ok) {
     if (response.status === 401) lock();
     throw new Error(
@@ -63,6 +65,7 @@ async function api(path, options = {}) {
 function lock() {
   state.token = "";
   state.alert = null;
+  $("other-view").replaceChildren();
   $("token").value = "";
   $("workspace").hidden = true;
   $("login").hidden = false;
@@ -588,6 +591,142 @@ async function downloadReport(id, format) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+const statuses = ["new", "investigating", "resolved", "false_positive", "closed"];
+
+async function cases(selected) {
+  const container = $("other-view");
+  container.replaceChildren();
+  const mode = modeParams().toString();
+  const rows = await api("/api/cases?" + mode);
+  if (state.view !== "cases" || mode !== modeParams().toString() || !state.token) return;
+  const sidebar = el("aside", null, "case-list");
+  const detail = el("section", null, "case-detail");
+  const grid = el("div", null, "case-grid");
+  grid.append(sidebar, detail);
+  container.replaceChildren(grid);
+  const create = el("button", "+ New case", "primary");
+  sidebar.append(create);
+  const links = [];
+  function show(record) {
+    for (const [link, row] of links)
+      link.setAttribute("aria-pressed", String(row === record));
+    detail.replaceChildren();
+    if (!record) {
+      detail.append(el("h2", "Group related alerts"),
+        el("p", "Select New case to start an investigation. Keep lab and real evidence separate."));
+      return;
+    }
+    detail.append(badge(record.status), el("h2", record.title),
+      el("p", (record.synthetic ? "Synthetic lab" : "Real evidence") + " · " +
+        record.alerts.length + " linked alerts · Revision " + record.revision, "muted"));
+    for (const alert of record.alerts) {
+      const link = el("button", null, "case-alert");
+      link.append(badge(alert.severity), el("span", alert.name),
+        el("small", alert.host + " · " + alert.rule));
+      link.onclick = () => investigate(alert.id).catch(err => message(err.message, true));
+      detail.append(link);
+    }
+    detail.append(el("h3", "Activity"));
+    for (const entry of record.history.slice().reverse()) {
+      const item = el("div", null, "case-entry");
+      item.append(badge(entry.status), el("strong", entry.analyst),
+        el("small", date(entry.timestamp)), el("p", entry.note));
+      detail.append(item);
+    }
+    const snapshot = el("button", "Save incident snapshot");
+    snapshot.onclick = async () => {
+      snapshot.disabled = true;
+      const notes = record.history.map(item =>
+        date(item.timestamp) + " · " + item.analyst + " · " + item.status + ": " + item.note
+      ).join("\n");
+      try {
+        if (notes.length > 16000) throw new Error("Case history exceeds the 16,000 character report limit.");
+        await api("/api/incidents", {method: "POST", body: JSON.stringify({
+          title: record.title, alert_ids: record.alerts.map(a => a.id),
+          summary: "Case " + record.case_id + " · revision " + record.revision + " · " + record.status,
+          analyst: record.history.at(-1).analyst, analyst_findings: notes,
+          status: record.status === "closed" ? "resolved" : record.status,
+        })});
+        snapshot.textContent = "Saved in Incident Reports";
+      } catch (err) { message(err.message,true); snapshot.disabled = false; }
+    };
+    detail.append(snapshot, caseForm(record));
+  }
+  for (const row of rows) {
+    const link = el("button");
+    link.append(el("strong", row.title), el("small",
+      row.status.replaceAll("_", " ") + " · " + row.alerts.length + " alerts"));
+    link.onclick = () => show(row);
+    sidebar.append(link);
+    links.push([link,row]);
+  }
+  show(rows.find(row => row.case_id === selected) || rows[0]);
+  create.onclick = async () => {
+    try {
+      const alerts = await api("/api/alerts?" + mode + "&limit=1000");
+      show(null);
+      detail.append(caseForm(null, alerts));
+    } catch (err) { message(err.message,true); }
+  };
+}
+
+function caseForm(record, alerts) {
+  const form = el("form", null, "case-form");
+  function field(name, label, type, max) {
+    const wrapper = el("label", label);
+    const input = el(type);
+    input.name = name;
+    input.required = true;
+    if (max) input.maxLength = max;
+    wrapper.append(input);
+    form.append(wrapper);
+    return input;
+  }
+  if (record) {
+    const status = field("status", "Case status", "select");
+    for (const value of statuses) status.add(new Option(value.replaceAll("_", " "),value));
+    status.value = record.status;
+  } else {
+    field("title", "Case title", "input", 180);
+    const choices = el("fieldset");
+    choices.append(el("legend", "Select up to 100 alerts from the latest 1,000"));
+    for (const alert of alerts) {
+      const option = el("label"), input = el("input");
+      input.type = "checkbox";
+      input.name = "alert_ids";
+      input.value = alert.alert_id;
+      option.append(input, (alert.synthetic ? "Lab · " : "Real · ") + alert.name + " · " + alert.hostname + " · " + date(alert.timestamp));
+      choices.append(option);
+    }
+    if (!alerts.length) choices.append(el("p", "No alerts in this evidence mode."));
+    form.append(choices);
+  }
+  field("analyst", "Analyst", "input", 100);
+  field("note", "Investigation note", "textarea", 4000);
+  const save = el("button", record ? "Save update" : "Create case", "primary");
+  form.append(save);
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const body = Object.fromEntries(data);
+    if (record) body.revision = record.revision;
+    else {
+      body.alert_ids = data.getAll("alert_ids");
+      if (!body.alert_ids.length || body.alert_ids.length > 100)
+        return message("Choose between one and 100 alerts.",true);
+    }
+    save.disabled = true;
+    try {
+      const result = await api("/api/cases" + (record ? "/" + record.case_id : ""), {
+        method: record ? "PATCH" : "POST", body: JSON.stringify(body),
+      });
+      if (state.view === "cases") await cases(result.case_id);
+    } catch (err) { message(err.message,true); }
+    finally { save.disabled = false; }
+  };
+  return form;
+}
+
 async function reports() {
   const records = await api(`/api/incidents?${modeParams()}`),
     container = $("other-view");
@@ -768,6 +907,7 @@ const titles = {
   linux: "Linux monitoring",
   network: "Network analysis",
   files: "File integrity",
+  cases: "Investigation cases",
   reports: "Incident reports",
   coverage: "MITRE ATT&CK coverage",
   rules: "Detection rules",
@@ -806,6 +946,9 @@ async function refresh() {
   } else if (["rules", "detection", "coverage"].includes(view)) {
     $("rules-view").hidden = false;
     await rules();
+  } else if (view === "cases") {
+    $("other-view").hidden = false;
+    await cases();
   } else if (view === "reports") {
     $("other-view").hidden = false;
     await reports();

@@ -16,6 +16,7 @@ from sqlalchemy import func, select
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from eventscope_security.alerts.manager import AlertStatus
+from eventscope_security.api.cases import case_router
 from eventscope_security.api.security import RequestBudgetMiddleware
 from eventscope_security.core.event_schema import SecurityEvent
 from eventscope_security.database.models import AlertRecord, EventRecord, HostRecord, IncidentRecord
@@ -81,6 +82,7 @@ def create_app(store: Store, token: str) -> FastAPI:
         return FileResponse(str(assets.joinpath("index.html")))
 
     auth = [Depends(authenticate)]
+    app.include_router(case_router(store), dependencies=auth)
 
     @app.get("/api/summary", dependencies=auth)
     def summary(synthetic: bool | None = None):
