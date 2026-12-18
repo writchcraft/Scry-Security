@@ -564,3 +564,12 @@ dialog form {
 .controls input[type="datetime-local"] {
   width: 210px;
 }
+
+.coverage-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.coverage-heading select {width:auto}
+.coverage-tiles {display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:10px}
+.coverage-tiles button {display:grid;align-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--border);padding:16px;text-align:left;color:var(--text);min-height:134px}
+.coverage-tiles button[aria-pressed=true] {border-color:var(--accent);background:#10314a}
+.coverage-tiles code {color:var(--accent)}
+.coverage-tiles button:last-child code {color:var(--warning)}
+.coverage-tiles span {color:#a6bad0}

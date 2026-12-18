@@ -10,6 +10,18 @@ In one [sample log](sample_logs/linux/suspicious/brute_force.txt), five failed S
 
 [Try the demo](#try-a-synthetic-investigation) · [Read a sample investigation](incident_reports/) · [See what I tested](docs/release_checklist.md)
 
+## What do the rules cover?
+
+I added an **ATT&CK Coverage** view to see which behaviours my detection rules look for. MITRE ATT&CK gives common techniques an identifier so I can trace a rule back to the behaviour it describes.
+
+![ATT&CK dashboard showing five techniques, ten mapped rules and fifteen rules to review](screenshots/coverage.png)
+
+Select **T1110** to see the rules for repeated login attempts. Each card lists the required logs, threshold, possible false alarms and what I'd check next. Use the platform menu to narrow the list to Windows or Linux.
+
+The dashboard reads the [rule catalogue](src/scry_security/rule_catalog/default.yaml) through the local API. Ten of the 25 rules map to five distinct techniques. **Review gaps** shows the other 15. I left some rules unmapped on purpose. A successful login after several failures, for instance, doesn't tell me whether the credentials were stolen.
+
+The counts describe the rules in the catalogue. They don't measure the percentage of attacks Scry can detect. The [release checklist](docs/release_checklist.md) separates synthetic tests from checks on a real Windows host.
+
 ## How I turned logs into alerts
 
 1. **Python** reads Windows Event Log records and Linux log files. I gave them a [common format](docs/event_schema.md) and put the times in UTC so I could compare events from different sources.
