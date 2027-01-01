@@ -42,7 +42,7 @@ def test_all_api_routes_require_authentication(client):
     assert client.get("/", headers={"Host": "attacker.invalid"}).status_code == 400
     response = client.get("/")
     assert response.status_code == 200
-    assert "Bring the evidence" in response.text
+    assert "Unlock your workspace" in response.text
     assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
     assert client.get("/static/app.js").status_code == 200
     assert client.get("/static/chart.umd.min.js").status_code == 200
@@ -58,6 +58,9 @@ def test_summary_uses_stored_data_and_synthetic_filter(client):
     assert summary["total_events"] == 6
     assert summary["total_alerts"] == 2
     assert summary["statuses"] == {"new": 2}
+    assert [(row["count"], row["failures"]) for row in summary["authentication_timeline"]] == [
+        (6, 5)
+    ]
     assert summary["synthetic_events"] == 6
     assert summary["authentication_failures"] == 5
     assert summary["hosts"] == {"linux": 1}

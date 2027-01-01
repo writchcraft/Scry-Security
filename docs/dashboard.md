@@ -41,8 +41,9 @@ individual identity, authorisation, concurrency review and operational hardening
 
 ## What works
 
-Overview counters, authentication-hour bars, severity distribution, host OS
-breakdown and top source addresses associated with findings query stored data.
+The overview shows sign-ins per hour with failures highlighted, open alerts, alert
+severity, hosts seen and the source addresses behind the alerts. The chart covers
+the 24 hours up to the latest stored sign-in. All of it comes from stored data.
 The three evidence selections are synthetic, real, and mixed; synthetic is the
 initial view. Empty real storage displays zeros, not demonstration values.
 Hosts are labelled observed rather than assumed to be actively monitored.
@@ -55,11 +56,11 @@ Tables paginate. Investigation dialogs show evidence, interpretation, possible
 false positives, guidance, ATT&CK references and status history. Saving a new
 status requires a named actor and a note, and writes to SQLite.
 
-Threat Detection/Detection Rules show the packaged catalogue. A custom replay
+Detection rules shows the packaged catalogue. A custom replay
 catalogue is stored with imported alerts; the rules view currently shows packaged
-defaults rather than an editable active service configuration. Incident Reports
-now lists immutable investigation snapshots with JSON/CSV/HTML export controls.
-File Integrity displays approved scopes and recorded comparisons. Settings shows
+defaults rather than an editable active service configuration. Incident reports
+lists immutable investigation snapshots with JSON/CSV/HTML export controls.
+File integrity displays approved scopes and recorded comparisons. Settings shows
 recorded collector health, stale checks and current host-policy scope. These
 sections use authenticated stored data; the dashboard does not start collectors.
 
@@ -81,30 +82,23 @@ Browser verification used a private synthetic database with 18 events, five
 alerts and one observed host of each OS. The real-evidence selection showed zero
 events/alerts. A group-change investigation was opened and saved as investigating,
 and the table reflected the persisted update. Narrow and desktop layout
-breakpoints were inspected. A full overview screenshot is stored at
-`screenshots/dashboard-overview.jpg`. This is synthetic evidence, visibly labelled.
+breakpoints were inspected.
 
-The initial browser results above describe an earlier development snapshot.
-The 8 November 2026 GUI update applies the supplied eleven-colour palette to
-backgrounds, navigation, cards, controls, chart datasets, status indicators and
-the SVG logo. Browser-computed CSS tokens matched every supplied hex value;
-the overview, chart area, alert badges and investigation dialog were inspected.
-Screenshots show the private synthetic review database (27 events, 12 alerts,
-four saved incidents), with colours taken from shared CSS tokens.
+That check describes an earlier development snapshot. The 1 January 2027 redesign
+was checked in Chromium against a fresh demo database (27 events, nine alerts,
+three saved incidents): every section, creating and updating a case, saving and
+exporting a report, and a 390 px wide layout. The colours are shared CSS variables:
 
 | Role | Colour |
 | --- | --- |
-| Primary background | `#0B111B` |
-| Secondary background | `#101A28` |
-| Cards and surfaces | `#151F2E` |
-| Borders | `#263548` |
-| Primary accent | `#38BDF8` |
-| Protected/success state | `#00D6B2` |
-| Primary text | `#E7EEF7` |
-| Muted text | `#8C9DB2` |
-| Critical/error | `#FF5765` |
-| Warning | `#F5B942` |
-| Informational | `#818CF8` |
+| Background | `#0A111B` |
+| Surface | `#101B2B` |
+| Borders | `#304563` |
+| Primary | `#43D6E9` |
+| Text | `#E7EFFB` |
+| Muted text | `#9BB2CC` |
+| Highlight, failed sign-ins, high severity | `#FFAC63` |
+| Critical and errors | `#FF7B72` |
 
 Windows/Ubuntu CI runs on Python 3.12/3.13. Runtime tests and clean installation
 checks do not certify native source acquisition. Linux native authentication

@@ -5,7 +5,7 @@ const state = {
   view: "overview",
   alertsOffset: 0,
   eventsOffset: 0,
-  charts: [],
+  chart: null,
   alert: null,
 };
 const pageSize = 25;
@@ -62,14 +62,27 @@ async function api(path, options = {}) {
   }
   return response.json();
 }
+function showWorkspace(open) {
+  $("login").hidden = open;
+  $("sidebar").hidden = $("workspace").hidden = !open;
+  document.body.classList.toggle("locked", !open);
+}
+function go(view) {
+  state.view = view;
+  state.eventsOffset = state.alertsOffset = 0;
+  for (const button of document.querySelectorAll("nav button")) {
+    const active = button.dataset.view === view;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+}
 function lock() {
   state.token = "";
   state.alert = null;
   $("other-view").replaceChildren();
   $("token").value = "";
-  $("workspace").hidden = true;
-  $("login").hidden = false;
-  $("connection-state").textContent = "Locked";
+  showWorkspace(false);
   $("dialog-content").replaceChildren();
   $("investigation").close();
 }
@@ -90,170 +103,161 @@ function emptyRow(body, columns, text) {
   row.append(cell);
   body.append(row);
 }
-function chart(id, type, labels, data, colors) {
-  if (!window.Chart) {
-    $(id).replaceWith(
-      el(
-        "p",
-        "Chart library unavailable. Counts remain visible in the metrics and tables.",
-        "muted",
-      ),
-    );
-    return;
+function hourLabel(hour) {
+  return hour.slice(0, 16).replace("T", " ") + " UTC";
+}
+function sentence(value) {
+  const words = value.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+const systems = { windows: "Windows", linux: "Linux" };
+function duration(seconds) {
+  if (seconds % 3600 === 0) return plural(seconds / 3600, "hour");
+  return seconds % 60 === 0 ? plural(seconds / 60, "minute") : plural(seconds, "second");
+}
+function trigger(rule) {
+  const within = ` within ${duration(rule.window_seconds)}`;
+  if (rule.mode === "distinct") {
+    const field = rule.distinct_field.replace(/^(details|context)\./, "");
+    return `${rule.threshold} different ${field.replaceAll("_", " ")} values${within}`;
   }
-  state.charts.push(
-    new Chart($(id), {
-      type,
-      data: {
-        labels,
-        datasets: [
-          {
-            label: "Stored observations",
-            data,
-            backgroundColor: colors,
-            borderColor: colors,
-            borderWidth: type === "bar" ? 0 : 2,
-            borderRadius: type === "bar" ? 4 : 0,
-          },
-        ],
-      },
-      options: {
-        animation: false,
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            display: type !== "bar",
-            position: "bottom",
-            labels: { color: theme("muted"), boxWidth: 9, padding: 16 },
-          },
+  if (rule.mode === "sequence")
+    return `A match after ${rule.threshold} × ${rule.preceding_event_type.replaceAll("_", " ")}${within}`;
+  return rule.threshold === 1 ? "Any matching event" : `${rule.threshold} matching events${within}`;
+}
+// Every clock hour in the 24 hours up to the latest stored sign-in, including quiet ones.
+function hourlyWindow(rows) {
+  if (!rows.length) return [];
+  const counts = new Map(rows.map((row) => [row.hour, row]));
+  const last = Date.parse(rows.at(-1).hour);
+  return Array.from({ length: 24 }, (_, index) => {
+    const hour = new Date(last - (23 - index) * 3600000).toISOString().slice(0, 16) + "Z";
+    const row = counts.get(hour) || { count: 0, failures: 0 };
+    return { hour, failed: row.failures, succeeded: row.count - row.failures };
+  });
+}
+function activityChart(rows) {
+  state.chart?.destroy();
+  state.chart = null;
+  if (!window.Chart || !rows.length) return;
+  const series = (label, key, colour) => ({
+    label,
+    data: rows.map((row) => row[key]),
+    backgroundColor: theme(colour),
+    borderColor: theme("surface"),
+    borderWidth: { top: 2 },
+    borderRadius: 4,
+    maxBarThickness: 22,
+  });
+  const ticks = { color: theme("muted"), font: { size: 12 } };
+  state.chart = new Chart($("activity-chart"), {
+    type: "bar",
+    data: {
+      labels: rows.map((row) => row.hour.slice(11, 16)),
+      datasets: [
+        series("Successful", "succeeded", "chart-success"),
+        series("Failed", "failed", "chart-failed"),
+      ],
+    },
+    options: {
+      animation: false,
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: { title: (items) => hourLabel(rows[items[0].dataIndex].hour) },
         },
-        scales:
-          type === "bar"
-            ? {
-                x: {
-                  ticks: { color: theme("muted"), maxTicksLimit: 8 },
-                  grid: { display: false },
-                },
-                y: {
-                  beginAtZero: true,
-                  ticks: { color: theme("muted"), precision: 0 },
-                  grid: { color: theme("border") },
-                },
-              }
-            : {},
       },
-    }),
-  );
+      scales: {
+        x: {
+          stacked: true,
+          ticks: { ...ticks, maxTicksLimit: 8, maxRotation: 0 },
+          grid: { display: false },
+          border: { color: theme("border") },
+        },
+        y: {
+          stacked: true,
+          beginAtZero: true,
+          ticks: { ...ticks, precision: 0, maxTicksLimit: 5 },
+          grid: { color: theme("line") },
+          border: { display: false },
+        },
+      },
+    },
+  });
+}
+function plural(count, word) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 async function overview() {
   const [data, recentReports] = await Promise.all([
     api(`/api/summary?${modeParams()}`),
     api(`/api/incidents?${modeParams()}&limit=5`),
   ]);
+  const rows = hourlyWindow(data.authentication_timeline);
+  const failed = rows.reduce((total, row) => total + row.failed, 0);
+  activityChart(rows);
+  $("activity-range").textContent = rows.length
+    ? `24 hours to ${hourLabel(rows.at(-1).hour)}`
+    : "";
+  $("activity-finding").textContent = rows.length
+    ? `${plural(failed, "failed sign-in")} in this window`
+    : "No sign-ins stored for this evidence.";
+  $("activity-finding").dataset.alert = String(failed > 0);
+
+  const fresh = data.statuses.new || 0,
+    active = data.statuses.investigating || 0;
+  $("open-alerts").textContent = fresh + active;
+  $("open-note").textContent = `${fresh} new, ${active} under investigation`;
+  $("new-alerts").textContent = fresh;
+  $("new-alerts").hidden = !fresh;
+  const largest = Math.max(1, ...Object.values(data.severity));
+  $("severity-bars").replaceChildren(
+    ...["critical", "high", "medium", "low"].map((name) => {
+      const count = data.severity[name] || 0,
+        row = el("div", null, `severity-row ${name}`),
+        track = el("span", null, "track"),
+        fill = el("span", null, "fill");
+      fill.style.width = `${(count / largest) * 100}%`;
+      track.append(fill);
+      row.append(el("span", name), track, el("strong", count));
+      return row;
+    }),
+  );
+
   $("metrics").replaceChildren();
-  const metrics = [
-    ["Events collected", data.total_events, "Stored evidence"],
-    ["Events analysed", data.events_analysed, "Shared detection engine"],
-    ["Total alerts", data.total_alerts, "All investigation statuses"],
-    ["New alerts", data.statuses.new || 0, "Awaiting triage"],
-    ["Critical alerts", data.severity.critical || 0, "Highest severity"],
-    [
-      "High-severity alerts",
-      data.severity.high || 0,
-      "Prioritise investigation",
-    ],
-    ["Windows hosts observed", data.hosts.windows || 0, "Evidence coverage"],
-    ["Linux hosts observed", data.hosts.linux || 0, "Evidence coverage"],
-    [
-      "Authentication failures",
-      data.authentication_failures,
-      "Source event outcomes",
-    ],
-    [
-      "Network policy findings",
-      data.network_alerts,
-      "Configured network rules",
-    ],
-    [
-      "Saved incidents",
-      data.incident_count,
-      "Preserved investigation snapshots",
-    ],
-    [
-      "Investigating",
-      data.statuses.investigating || 0,
-      "Active analyst workflow",
-    ],
-  ];
-  for (const [label, value, note] of metrics) {
-    const card = el("article", null, "metric");
-    card.append(el("p", label), el("strong", value), el("small", note));
-    $("metrics").append(card);
+  for (const [label, value] of [
+    ["Events collected", data.total_events],
+    ["Failed sign-ins", data.authentication_failures],
+    ["Network findings", data.network_alerts],
+    ["Windows hosts seen", data.hosts.windows || 0],
+    ["Linux hosts seen", data.hosts.linux || 0],
+    ["Incident reports", data.incident_count],
+  ]) {
+    const item = el("div");
+    item.append(el("dt", label), el("dd", value));
+    $("metrics").append(item);
   }
-  state.charts.forEach((item) => item.destroy());
-  state.charts = [];
-  chart(
-    "activity-chart",
-    "bar",
-    data.authentication_timeline.map((x) => x.hour.slice(5)),
-    data.authentication_timeline.map((x) => x.count),
-    theme("accent"),
-  );
-  const severityNames = ["critical", "high", "medium", "low"];
-  chart(
-    "severity-chart",
-    "doughnut",
-    severityNames,
-    severityNames.map((x) => data.severity[x] || 0),
-    [theme("red"), theme("red"), theme("warning"), theme("info")],
-  );
-  chart(
-    "os-chart",
-    "doughnut",
-    ["Windows", "Linux"],
-    [data.hosts.windows || 0, data.hosts.linux || 0],
-    [theme("accent"), theme("success")],
-  );
+
   $("top-sources").replaceChildren();
   if (!data.top_sources.length)
-    $("top-sources").append(
-      el(
-        "p",
-        "No source addresses associated with findings in this selection.",
-        "empty",
-      ),
-    );
+    $("top-sources").append(el("p", "No source addresses linked to alerts.", "empty"));
   for (const source of data.top_sources) {
     const row = el("div", null, "source-row");
-    row.append(
-      el("code", source.address),
-      el("span", `${source.count} finding${source.count === 1 ? "" : "s"}`),
-    );
+    row.append(el("code", source.address), el("span", plural(source.count, "alert")));
     $("top-sources").append(row);
   }
-  let recent = $("recent-incidents");
-  if (!recent) {
-    recent = el("article", null, "panel");
-    recent.id = "recent-incidents";
-    $("overview-view").append(recent);
-  }
-  recent.replaceChildren(el("h2", "Recent incidents"));
+  $("recent-incidents").replaceChildren();
   if (!recentReports.length)
-    recent.append(
-      el(
-        "p",
-        "No saved incident snapshots in this evidence selection.",
-        "empty",
-      ),
+    $("recent-incidents").append(
+      el("p", "Open an alert and save a snapshot to create a report.", "empty"),
     );
   for (const report of recentReports) {
     const row = el("div", null, "source-row");
-    row.append(
-      el("span", report.title),
-      el("span", `${date(report.created_at)} · ${report.status}`),
-    );
-    recent.append(row);
+    row.append(el("span", report.title), badge(report.status));
+    $("recent-incidents").append(row);
   }
 }
 async function alerts() {
@@ -267,32 +271,31 @@ async function alerts() {
     body = $("alert-rows");
   body.replaceChildren();
   if (!data.length)
-    emptyRow(body, 6, "No alerts match this evidence selection.");
+    emptyRow(body, 7, "No alerts match these filters.");
   for (const alert of data) {
     const row = el("tr"),
-      name = el("td", alert.name);
-    name.append(
-      el(
-        "small",
-        `${alert.hostname} · ${alert.operating_system} · ${alert.rule_id}`,
-      ),
-    );
+      name = el("td", alert.name, "strong"),
+      host = el("td", alert.hostname);
+    name.append(el("small", alert.rule_id, "mono"));
+    host.append(el("small", systems[alert.operating_system]));
     const severity = el("td");
     severity.append(badge(alert.severity));
     const status = el("td");
     status.append(badge(alert.status));
-    const action = el("td"),
-      button = el("button", "Open case");
+    const action = el("td", null, "action"),
+      button = el("button", "Investigate");
+    button.setAttribute("aria-label", `Investigate ${alert.name} on ${alert.hostname}`);
     button.addEventListener("click", () =>
       investigate(alert.alert_id).catch((e) => message(e.message, true)),
     );
     action.append(button);
     row.append(
-      name,
       severity,
-      el("td", date(alert.timestamp)),
+      name,
+      host,
+      el("td", date(alert.timestamp), "time"),
+      el("td", plural(alert.evidence_count, "event")),
       status,
-      el("td", `${alert.evidence_count} events`),
       action,
     );
     body.append(row);
@@ -312,15 +315,15 @@ async function events() {
   const data = await api(`/api/events?${params}`),
     body = $("event-rows");
   body.replaceChildren();
-  if (!data.length) emptyRow(body, 6, "No stored events match this view.");
+  if (!data.length) emptyRow(body, 6, "No events match this view.");
   for (const event of data) {
     const row = el("tr"),
       host = el("td", event.hostname);
-    host.append(el("small", event.operating_system));
-    const action = el("td"),
-      button = el("button", "Evidence");
+    host.append(el("small", systems[event.operating_system]));
+    const action = el("td", null, "action"),
+      button = el("button", "View event");
     button.addEventListener("click", () => {
-      $("dialog-title").textContent = "Native and normalised event evidence";
+      $("dialog-title").textContent = "Event evidence";
       $("dialog-content").replaceChildren(
         el("pre", JSON.stringify(event, null, 2)),
       );
@@ -328,11 +331,11 @@ async function events() {
     });
     action.append(button);
     row.append(
-      el("td", date(event.timestamp)),
-      el("td", event.event_type.replaceAll("_", " ")),
+      el("td", date(event.timestamp), "time"),
+      el("td", event.event_type.replaceAll("_", " "), "strong"),
       host,
-      el("td", event.username || "Unavailable"),
-      el("td", event.source_ip || event.source),
+      el("td", event.username || "Not recorded"),
+      el("td", event.source_ip || event.source, "mono"),
       action,
     );
     body.append(row);
@@ -355,18 +358,18 @@ async function rules() {
   const platform = el("select");
   platform.setAttribute("aria-label", "Filter coverage by operating system");
   for (const os of ["all", "windows", "linux"])
-    platform.add(new Option(os === "all" ? "All platforms" : os, os));
+    platform.add(new Option(systems[os] || "All platforms", os));
   const heading = el("div", null, "coverage-heading");
   const counts = el("h2");
   heading.append(counts, platform);
   const tiles = el("div", null, "coverage-tiles");
   const detail = el("h3");
   panel.replaceChildren(heading, tiles, el("p",
-    "Catalogue mappings only · Synthetic rules tested in the release suite · Native detection not established by a mapping",
+    "A mapping shows which behaviour a rule looks for. It does not prove that a live attack would be detected.",
     "muted"), detail);
   function update() {
     const { rows, groups, gaps } = coverageSummary(data, platform.value);
-    counts.textContent = groups.size + " techniques · " + (rows.length - gaps.length) +
+    counts.textContent = groups.size + " techniques, with " + (rows.length - gaps.length) +
       " of " + rows.length + " rules mapped";
     tiles.replaceChildren();
     const buckets = [...groups].sort((a,b) => b[1].length - a[1].length);
@@ -377,7 +380,7 @@ async function rules() {
         el("span", list.length + (list.length === 1 ? " rule" : " rules")));
       button.onclick = () => {
         for (const tile of tiles.children) tile.setAttribute("aria-pressed", String(tile === button));
-        detail.textContent = id + " · " + (labels[id] || "Detection rules");
+        detail.textContent = labels[id] ? id + ": " + labels[id] : id + " rules";
         renderRules(list);
       };
       tiles.append(button);
@@ -391,23 +394,21 @@ async function rules() {
 function renderRules(data) {
   $("rule-cards").replaceChildren();
   for (const rule of data) {
-    const card = el("article", null, "panel");
-    card.append(
-      el("code", rule.rule_id),
-      el("h3", rule.name),
-      badge(rule.severity),
-      el("p", rule.description),
-      el(
-        "p",
-        `${rule.mode} · threshold ${rule.threshold} · ${rule.window_seconds}s · ${rule.operating_systems.join(" / ")}`,
-      ),
-      el("p", `Required: ${rule.required_sources.join(", ")}`),
-      el("p", `False positives: ${rule.false_positives}`),
-      el("p", `Investigate: ${rule.investigation}`),
-    );
-    if (state.view === "coverage") {
-      card.append(el("p", "Release tests: synthetic scenarios · Native rule validation: unconfirmed", "muted"));
-    }
+    const card = el("article", null, "panel rule"),
+      heading = el("div", null, "rule-heading"),
+      facts = el("dl");
+    heading.append(el("h3", rule.name), badge(rule.severity));
+    for (const [term, value] of [
+      ["Triggers on", trigger(rule)],
+      ["Platforms", rule.operating_systems.map((os) => systems[os]).join(", ")],
+      ["Needs", sentence(rule.required_sources.join(", "))],
+      ["False positives", rule.false_positives],
+      ["Investigate", rule.investigation],
+    ])
+      facts.append(el("dt", term), el("dd", value));
+    card.append(heading, el("code", rule.rule_id), el("p", rule.description), facts);
+    if (state.view === "coverage")
+      card.append(el("p", "Tested with synthetic events. Not confirmed on live logs.", "muted"));
     $("rule-cards").append(card);
   }
 }
@@ -434,7 +435,7 @@ async function investigate(id) {
   const evidence = el("details"),
     summary = el(
       "summary",
-      `Supporting evidence · ${data.events.length} events`,
+      `Supporting evidence (${plural(data.events.length, "event")})`,
     );
   evidence.append(summary, el("pre", JSON.stringify(data.events, null, 2)));
   content.append(evidence);
@@ -452,7 +453,7 @@ async function investigate(id) {
     select = el("select");
   select.id = "case-status";
   for (const status of ["new", "investigating", "resolved", "false_positive"]) {
-    const option = el("option", status.replaceAll("_", " "));
+    const option = el("option", sentence(status));
     option.value = status;
     option.selected = status === alert.status;
     select.append(option);
@@ -558,12 +559,7 @@ function incidentForm(alert) {
         body: JSON.stringify({ alert_ids: [alert.alert_id], ...values }),
       });
       $("investigation").close();
-      state.view = "reports";
-      document
-        .querySelectorAll("nav button")
-        .forEach((button) =>
-          button.classList.toggle("active", button.dataset.view === "reports"),
-        );
+      go("reports");
       await refresh();
       message("Incident snapshot saved.");
     } catch (error) {
@@ -604,7 +600,7 @@ async function cases(selected) {
   const grid = el("div", null, "case-grid");
   grid.append(sidebar, detail);
   container.replaceChildren(grid);
-  const create = el("button", "+ New case", "primary");
+  const create = el("button", "New case", "primary");
   sidebar.append(create);
   const links = [];
   function show(record) {
@@ -684,7 +680,7 @@ function caseForm(record, alerts) {
   }
   if (record) {
     const status = field("status", "Case status", "select");
-    for (const value of statuses) status.add(new Option(value.replaceAll("_", " "),value));
+    for (const value of statuses) status.add(new Option(sentence(value), value));
     status.value = record.status;
   } else {
     field("title", "Case title", "input", 180);
@@ -730,17 +726,10 @@ function caseForm(record, alerts) {
 async function reports() {
   const records = await api(`/api/incidents?${modeParams()}`),
     container = $("other-view");
-  container.replaceChildren(
-    el("h2", "Saved incident snapshots"),
-    el(
-      "p",
-      "Create a report from an alert investigation. Each saved snapshot preserves its original evidence and analyst interpretation.",
-      "muted",
-    ),
-  );
+  container.replaceChildren();
   if (!records.length)
     container.append(
-      el("p", "No incident reports in this evidence selection.", "empty"),
+      el("p", "No incident reports yet. Open an alert and save a snapshot to create one.", "empty"),
     );
   for (const record of records) {
     const card = el("article", null, "panel"),
@@ -789,14 +778,7 @@ async function reports() {
 async function integrity() {
   const records = await api(`/api/integrity?${modeParams()}`),
     container = $("other-view");
-  container.replaceChildren(
-    el("h2", "Approved file baselines"),
-    el(
-      "p",
-      "Create baselines and run comparisons with the CLI. The dashboard reads saved results and never grants itself filesystem monitoring access.",
-      "muted",
-    ),
-  );
+  container.replaceChildren();
   if (!records.length)
     container.append(
       el(
@@ -897,38 +879,39 @@ async function settings() {
     container.append(card);
   }
 }
-const titles = {
-  overview: "Security overview",
-  events: "Security events",
-  detection: "Threat detection",
-  alerts: "Alert investigations",
-  authentication: "Authentication monitoring",
-  windows: "Windows monitoring",
-  linux: "Linux monitoring",
-  network: "Network analysis",
-  files: "File integrity",
-  cases: "Investigation cases",
-  reports: "Incident reports",
-  coverage: "MITRE ATT&CK coverage",
-  rules: "Detection rules",
-  settings: "Workspace settings",
+const views = {
+  overview: ["Overview", "What your stored logs show, and what needs attention."],
+  events: ["Events", "Every collected event, with its original record."],
+  alerts: ["Alerts", "Activity that matched a detection rule."],
+  authentication: ["Sign-ins", "Successful and failed authentication on every host."],
+  windows: ["Windows", "Events collected from Windows hosts."],
+  linux: ["Linux", "Events collected from Linux hosts."],
+  network: ["Network", "Connections and DNS activity."],
+  files: [
+    "File integrity",
+    "Approved baselines and the changes found since. Create and compare baselines from the command line.",
+  ],
+  cases: ["Cases", "Group related alerts and keep notes as you investigate."],
+  reports: ["Incident reports", "Saved snapshots with their evidence and your findings."],
+  coverage: ["ATT&CK coverage", "The attacker behaviour each rule looks for. Select a technique to see its rules."],
+  rules: ["Detection rules", "What each rule looks for and how to investigate a match."],
+  settings: ["Settings", "Collector health and the active detection policy."],
 };
+const tableViews = ["events", "alerts", "authentication", "windows", "linux", "network"];
 async function refresh() {
   message();
   const view = state.view;
-  $("view-title").textContent = titles[view];
-  const coverage = view === "coverage";
-  $("view-description").textContent = coverage
-    ? "Explore the behaviour each rule looks for. Select a technique to review its detection logic."
-    : "An evidence-led view of your stored security activity.";
-  for (const item of [$("data-mode"), document.querySelector('label[for="data-mode"]'),
-    $("data-notice"), $("os-filter").closest("details")]) item.hidden = coverage;
+  [$("view-title").textContent, $("view-description").textContent] = views[view];
+  $("data-mode").hidden = $("data-notice").hidden = ["rules", "coverage"].includes(view);
+  $("table-filters").hidden = !tableViews.includes(view);
+  $("overview-lower").hidden = view !== "overview";
+  $("alert-table-title").textContent = view === "overview" ? "Latest alerts" : "All alerts";
   $("data-notice").textContent =
     $("data-mode").value === "true"
-      ? "Synthetic lab evidence. Findings describe scenarios, not real incidents."
+      ? "Synthetic lab data. These alerts describe practice scenarios, not real incidents."
       : $("data-mode").value === "false"
-        ? "Real evidence only. Source permissions and auditing determine visibility."
-        : "Mixed evidence: synthetic and real records are included. Inspect each record's synthetic label.";
+        ? "Real evidence. What you see depends on the logs this account can read."
+        : "Lab and real records together. Check each record's label before acting on it.";
   for (const id of ["overview", "alerts", "events", "rules", "other"])
     $(`${id}-view`).hidden = true;
   if (view === "overview") {
@@ -943,7 +926,7 @@ async function refresh() {
   ) {
     $("events-view").hidden = false;
     await events();
-  } else if (["rules", "detection", "coverage"].includes(view)) {
+  } else if (["rules", "coverage"].includes(view)) {
     $("rules-view").hidden = false;
     await rules();
   } else if (view === "cases") {
@@ -958,14 +941,6 @@ async function refresh() {
   } else if (view === "settings") {
     $("other-view").hidden = false;
     await settings();
-  } else {
-    $("other-view").hidden = false;
-    const text =
-      "Local bearer-token access. The token stays in page memory. No collector runs in the web process. Choose synthetic or real evidence above; configure collectors and rules using the documented command-line workflow.";
-    $("other-view").replaceChildren(
-      el("h2", titles[view]),
-      el("p", text, "muted"),
-    );
   }
 }
 $("login-form").addEventListener("submit", async (e) => {
@@ -974,22 +949,23 @@ $("login-form").addEventListener("submit", async (e) => {
   try {
     await api("/api/summary");
     $("token").value = "";
-    $("login").hidden = true;
-    $("workspace").hidden = false;
-    $("connection-state").textContent = "Authenticated · local";
+    $("login-error").textContent = "";
+    showWorkspace(true);
     await refresh();
   } catch (error) {
-    message(error.message, true);
+    if ($("workspace").hidden) $("login-error").textContent = error.message;
+    else message(error.message, true);
   }
 });
 $("navigation").addEventListener("click", (e) => {
-  if (!e.target.dataset.view) return;
-  state.view = e.target.dataset.view;
-  state.eventsOffset = state.alertsOffset = 0;
-  document
-    .querySelectorAll("nav button")
-    .forEach((b) => b.classList.toggle("active", b === e.target));
-  if (state.token) refresh().catch((error) => message(error.message, true));
+  const button = e.target.closest("button[data-view]");
+  if (!button) return;
+  go(button.dataset.view);
+  refresh().catch((error) => message(error.message, true));
+});
+$("review-alerts").addEventListener("click", () => {
+  go("alerts");
+  refresh().catch((error) => message(error.message, true));
 });
 $("refresh").addEventListener("click", () =>
   refresh().catch((e) => message(e.message, true)),

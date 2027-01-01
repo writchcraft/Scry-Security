@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from eventscope_security.alerts.manager import AlertStatus
@@ -117,7 +117,11 @@ def create_app(store: Store, token: str) -> FastAPI:
                 os_query = os_query.where(HostRecord.synthetic == synthetic)
             hosts = dict(session.execute(os_query.group_by(HostRecord.operating_system)).all())
             timeline = session.execute(
-                select(func.substr(events.c.timestamp, 1, 13), func.count())
+                select(
+                    func.substr(events.c.timestamp, 1, 13),
+                    func.count(),
+                    func.sum(case((events.c.event_type == "authentication_failure", 1), else_=0)),
+                )
                 .where(
                     events.c.event_type.in_(["authentication_failure", "authentication_success"])
                 )
@@ -153,7 +157,8 @@ def create_app(store: Store, token: str) -> FastAPI:
                 ),
                 "synthetic_events": synthetic_count,
                 "authentication_timeline": [
-                    {"hour": hour + ":00Z", "count": count} for hour, count in reversed(timeline)
+                    {"hour": hour + ":00Z", "count": count, "failures": failures}
+                    for hour, count, failures in reversed(timeline)
                 ],
                 "top_sources": [
                     {"address": address, "count": count} for address, count in top_sources

@@ -5,249 +5,232 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="EventScope-Security local security investigations"
+      content="Spot suspicious activity and investigate related alerts in one case."
     />
-    <title>EventScope-Security · Security operations</title>
+    <title>EventScope-Security</title>
     <link rel="icon" href="/static/logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/static/style.css" />
     <script src="/static/chart.umd.min.js" defer></script>
     <script src="/static/coverage.js" defer></script>
     <script src="/static/app.js" defer></script>
   </head>
-  <body>
-    <aside class="sidebar">
-      <a class="brand" href="/"
-        ><img src="/static/logo.svg" alt="" width="42" height="42" /><span
-          >EVENTSCOPE<span class="brand-light"> SECURITY</span></span
-        ></a
-      >
-      <p class="eyebrow">SECURITY OPERATIONS</p>
-      <nav aria-label="Main navigation" id="navigation">
-        <button data-view="overview" class="active">Overview</button>
-        <button data-view="events">Security Events</button>
-        <button data-view="detection">Threat Detection</button>
-        <button data-view="alerts">Alerts</button>
-        <button data-view="authentication">Authentication Monitoring</button>
-        <button data-view="windows">Windows Monitoring</button>
-        <button data-view="linux">Linux Monitoring</button>
-        <button data-view="network">Network Analysis</button>
-        <button data-view="files">File Integrity</button>
-        <button data-view="cases">Investigation Cases</button>
-        <button data-view="reports">Incident Reports</button>
-        <button data-view="coverage">ATT&amp;CK Coverage</button>
-        <button data-view="rules">Detection Rules</button>
-        <button data-view="settings">Settings</button>
-      </nav>
-      <div class="sidebar-foot">
-        <span class="status-dot"></span> Local investigation workspace
-        <p>See what others don't.</p>
-      </div>
-    </aside>
-    <main>
-      <header class="topbar">
-        <span>WORKSPACE <span class="muted">/ Security operations</span></span
-        ><span id="connection-state">Locked</span>
-      </header>
-      <section class="login panel" id="login">
-        <p class="eyebrow">PRIVATE BY DEFAULT</p>
-        <h1>Bring the evidence into focus.</h1>
-        <p>
-          Connect to your local EventScope database with the API token configured for
-          this server.
+  <body class="locked">
+    <section class="login" id="login">
+      <div class="login-card">
+        <img src="/static/logo.svg" alt="" width="56" height="60" />
+        <p class="wordmark">EventScope<span>-Security</span></p>
+        <h1>Unlock your workspace</h1>
+        <p class="muted">
+          Enter the API token you set when you started the server.
         </p>
         <form id="login-form">
           <label for="token">API token</label>
-          <div class="inline">
-            <input
-              id="token"
-              type="password"
-              autocomplete="off"
-              required
-              minlength="32"
-            /><button class="primary" type="submit">Unlock workspace</button>
-          </div>
+          <input
+            id="token"
+            type="password"
+            autocomplete="off"
+            required
+            minlength="32"
+          />
+          <button class="primary" type="submit">Unlock workspace</button>
         </form>
-        <p class="muted">
+        <p class="error" id="login-error" role="alert"></p>
+        <p class="fineprint">
           The token stays in this page's memory. Reloading locks the workspace.
         </p>
-      </section>
-      <section id="workspace" hidden>
-        <div class="page-heading">
-          <div>
-            <p class="eyebrow">EVENTSCOPE INTELLIGENCE</p>
-            <h1 id="view-title">Security overview</h1>
-            <p class="muted" id="view-description">
-              An evidence-led view of your stored security activity.
-            </p>
-          </div>
-          <div class="controls">
-            <label for="data-mode">Evidence</label
-            ><select id="data-mode">
-              <option value="true">Synthetic lab data</option>
-              <option value="false">Real evidence</option>
-              <option value="all">All evidence</option></select
-            ><button id="refresh">Refresh</button
-            ><button id="lock">Lock</button>
-          </div>
+      </div>
+    </section>
+    <aside class="sidebar" id="sidebar" hidden>
+      <a class="brand" href="/" aria-label="EventScope-Security"
+        ><img src="/static/logo.svg" alt="" width="30" height="32" /><span
+          class="wordmark"
+          >EventScope<span>-Security</span></span
+        ></a
+      >
+      <nav aria-label="Main navigation" id="navigation">
+        <div class="nav-group" role="group" aria-label="Monitor">
+          <p>Monitor</p>
+          <button data-view="overview" class="active" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5v-4M6.2 13.5v-7M9.8 13.5v-5M13.5 13.5v-11" /></svg><span>Overview</span></button>
+          <button data-view="events"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" /></svg><span>Events</span></button>
+          <button data-view="authentication"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 9a3.5 3.5 0 1 0-3.3-2.3L2.5 11.4v2.1h2.1v-1.6h1.6v-1.6l1.1-1.5A3.5 3.5 0 0 0 10.500 9ZM11.300 4.700h.01" /></svg><span>Sign-ins</span></button>
+          <button data-view="windows"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 3h11v8h-11ZM5.500 13.500h5M8 11v2.500" /></svg><span>Windows</span></button>
+          <button data-view="linux"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v10H2ZM4.500 6l2 2-2 2M8 10h3" /></svg><span>Linux</span></button>
+          <button data-view="network"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.500v4M8 6.500 3.500 10M8 6.500 12.500 10M6.500 2.500h3M2 10h3v3H2ZM11 10h3v3h-3Z" /></svg><span>Network</span></button>
+          <button data-view="files"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4ZM6 9l1.500 1.500L10.300 7.500" /></svg><span>File integrity</span></button>
         </div>
-        <div class="notice" id="data-notice">
-          Synthetic lab evidence. Findings describe scenarios, not real
-          incidents.
+        <div class="nav-group" role="group" aria-label="Investigate">
+          <p>Investigate</p>
+          <button data-view="alerts"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.500 14 13H2ZM8 6.500v3M8 11.300v.01" /></svg><span>Alerts</span><span class="count" id="new-alerts" hidden></span></button>
+          <button data-view="cases"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h12v8.500H2ZM5.500 5V3h5v2M2 9h12" /></svg><span>Cases</span></button>
+          <button data-view="reports"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4ZM6 8h4M6 11h4" /></svg><span>Incident reports</span></button>
         </div>
-        <details class="panel">
-          <summary>Table filters · host, OS, rule and UTC dates</summary>
-          <p class="muted">
-            Apply to event and alert tables. Overview metrics cover all stored
-            dates in the selected evidence mode.
-          </p>
-          <div class="controls">
-            <label for="os-filter">OS</label
-            ><select id="os-filter">
-              <option value="">All</option>
-              <option value="windows">Windows</option>
-              <option value="linux">Linux</option></select
-            ><label for="host-filter">Hostname</label
-            ><input id="host-filter" type="text" maxlength="1024" /><label
-              for="rule-filter"
-              >Rule ID (alerts)</label
-            ><input id="rule-filter" type="text" maxlength="80" /><label
-              for="since-filter"
-              >Since (UTC)</label
-            ><input id="since-filter" type="datetime-local" /><label
-              for="until-filter"
-              >Until (UTC)</label
-            ><input id="until-filter" type="datetime-local" /><button
-              id="apply-filters"
-            >
-              Apply table filters
-            </button>
-          </div>
-        </details>
-        <section id="overview-view">
-          <div id="metrics" class="metrics"></div>
-          <div class="chart-grid">
-            <article class="panel wide">
-              <div class="panel-heading">
-                <h2>Authentication activity</h2>
-                <span class="muted">Latest 24 stored hours · UTC</span>
-              </div>
-              <div class="chart-wrap">
-                <canvas
-                  id="activity-chart"
-                  aria-label="Stored authentication event counts by hour"
-                  role="img"
-                ></canvas>
-              </div>
-            </article>
-            <article class="panel">
-              <h2>Alert severity</h2>
-              <div class="chart-wrap">
-                <canvas
-                  id="severity-chart"
-                  aria-label="Alert counts by severity"
-                  role="img"
-                ></canvas>
-              </div>
-            </article>
-          </div>
-          <div class="lower-grid">
-            <article class="panel">
-              <h2>Host coverage</h2>
-              <div class="chart-wrap compact">
-                <canvas
-                  id="os-chart"
-                  aria-label="Observed hosts by operating system"
-                  role="img"
-                ></canvas>
-              </div>
-              <p class="muted">
-                Hosts observed in stored evidence. This does not establish live
-                collector health.
-              </p>
-            </article>
-            <article class="panel">
-              <h2>Sources associated with findings</h2>
-              <div id="top-sources"></div>
-            </article>
-          </div>
-        </section>
-        <section class="panel" id="alerts-view">
-          <div class="panel-heading">
-            <h2 id="alert-table-title">Recent detection activity</h2>
-            <div class="controls">
-              <label for="severity-filter">Severity</label
-              ><select id="severity-filter">
-                <option value="">All</option>
-                <option>critical</option>
-                <option>high</option>
-                <option>medium</option>
-                <option>low</option></select
-              ><label for="status-filter">Status</label
-              ><select id="status-filter">
-                <option value="">All</option>
-                <option value="new">New</option>
-                <option value="investigating">Investigating</option>
-                <option value="resolved">Resolved</option>
-                <option value="false_positive">False positive</option>
-              </select>
-            </div>
-          </div>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Detection / host</th>
-                  <th>Severity</th>
-                  <th>UTC time</th>
-                  <th>Status</th>
-                  <th>Evidence</th>
-                  <th>Investigate</th>
-                </tr>
-              </thead>
-              <tbody id="alert-rows"></tbody>
-            </table>
-          </div>
-          <div class="pagination">
-            <button id="alerts-prev">Previous</button
-            ><span id="alerts-page"></span
-            ><button id="alerts-next">Next</button>
-          </div>
-        </section>
-        <section class="panel" id="events-view" hidden>
-          <div class="panel-heading">
-            <h2>Security event timeline</h2>
-            <span class="muted">Native evidence retained · UTC</span>
-          </div>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>UTC time</th>
-                  <th>Event type</th>
-                  <th>Host / OS</th>
-                  <th>Account</th>
-                  <th>Source</th>
-                  <th>Inspect</th>
-                </tr>
-              </thead>
-              <tbody id="event-rows"></tbody>
-            </table>
-          </div>
-          <div class="pagination">
-            <button id="events-prev">Previous</button
-            ><span id="events-page"></span
-            ><button id="events-next">Next</button>
-          </div>
-        </section>
-        <section id="rules-view" hidden>
-          <div id="coverage-panel" hidden></div>
-          <div id="rule-cards" class="rule-grid"></div>
-        </section>
-        <section class="panel" id="other-view" hidden></section>
-      </section>
+        <div class="nav-group" role="group" aria-label="Detect">
+          <p>Detect</p>
+          <button data-view="rules"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 4.500h6M11.500 4.500h2M2.500 11.500h2M7.500 11.500h6M10 3v3M6 10v3" /></svg><span>Detection rules</span></button>
+          <button data-view="coverage"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 2.500h4.500v4.500H2.500ZM9 2.500h4.500v4.500H9ZM2.500 9h4.500v4.500H2.500ZM9 9h4.500v4.500H9Z" /></svg><span>ATT&amp;CK coverage</span></button>
+        </div>
+        <div class="nav-group nav-end">
+          <button data-view="settings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 1.800v2M8 12.200v2M1.800 8h2M12.200 8h2M3.600 3.600 5 5M11 11l1.400 1.400M3.600 12.400 5 11M11 5l1.400-1.400" /></svg><span>Settings</span></button>
+        </div>
+      </nav>
+    </aside>
+    <main id="workspace" hidden>
+      <header class="page-heading">
+        <div>
+          <h1 id="view-title">Overview</h1>
+          <p class="muted" id="view-description"></p>
+        </div>
+        <div class="controls">
+          <label for="data-mode" class="visually-hidden">Evidence</label
+          ><select id="data-mode">
+            <option value="true">Synthetic lab data</option>
+            <option value="false">Real evidence</option>
+            <option value="all">All evidence</option></select
+          ><button id="refresh">Refresh</button
+          ><button id="lock">Lock</button>
+        </div>
+      </header>
+      <p class="notice" id="data-notice"></p>
       <p id="message" role="status" aria-live="polite"></p>
+      <section id="overview-view">
+        <div class="overview-grid">
+          <article class="panel activity">
+            <div class="panel-heading">
+              <h2>Sign-in activity</h2>
+              <span class="muted" id="activity-range"></span>
+            </div>
+            <div class="chart-wrap">
+              <canvas
+                id="activity-chart"
+                aria-label="Successful and failed sign-ins by hour"
+                role="img"
+              ></canvas>
+            </div>
+            <div class="activity-foot">
+              <p class="finding" id="activity-finding"></p>
+              <ul class="legend">
+                <li class="key-failed">Failed</li>
+                <li class="key-success">Successful</li>
+              </ul>
+            </div>
+          </article>
+          <article class="panel triage">
+            <h2>Open alerts</h2>
+            <p class="hero"><strong id="open-alerts">0</strong> <span id="open-note"></span></p>
+            <h3>All alerts by severity</h3>
+            <div id="severity-bars"></div>
+            <button id="review-alerts">Review alerts</button>
+          </article>
+        </div>
+        <dl class="metrics" id="metrics"></dl>
+      </section>
+      <details class="filters" id="table-filters">
+        <summary>Filters</summary>
+        <div class="controls">
+          <label for="os-filter">Operating system</label
+          ><select id="os-filter">
+            <option value="">All</option>
+            <option value="windows">Windows</option>
+            <option value="linux">Linux</option></select
+          ><label for="host-filter">Hostname</label
+          ><input id="host-filter" type="text" maxlength="1024" /><label
+            for="rule-filter"
+            >Rule ID (alerts)</label
+          ><input id="rule-filter" type="text" maxlength="80" /><label
+            for="since-filter"
+            >Since (UTC)</label
+          ><input id="since-filter" type="datetime-local" /><label
+            for="until-filter"
+            >Until (UTC)</label
+          ><input id="until-filter" type="datetime-local" /><button
+            id="apply-filters"
+          >
+            Apply filters
+          </button>
+        </div>
+      </details>
+      <section class="panel table-panel" id="alerts-view">
+        <div class="panel-heading">
+          <h2 id="alert-table-title">Latest alerts</h2>
+          <div class="controls">
+            <label for="severity-filter">Severity</label
+            ><select id="severity-filter">
+              <option value="">All</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option></select
+            ><label for="status-filter">Status</label
+            ><select id="status-filter">
+              <option value="">All</option>
+              <option value="new">New</option>
+              <option value="investigating">Investigating</option>
+              <option value="resolved">Resolved</option>
+              <option value="false_positive">False positive</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Severity</th>
+                <th>Alert</th>
+                <th>Host</th>
+                <th>Time (UTC)</th>
+                <th>Evidence</th>
+                <th>Status</th>
+                <th><span class="visually-hidden">Action</span></th>
+              </tr>
+            </thead>
+            <tbody id="alert-rows"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button id="alerts-prev">Previous</button
+          ><span id="alerts-page"></span
+          ><button id="alerts-next">Next</button>
+        </div>
+      </section>
+      <div class="lower-grid" id="overview-lower">
+        <article class="panel">
+          <h2>Sources behind the alerts</h2>
+          <div id="top-sources"></div>
+        </article>
+        <article class="panel">
+          <h2>Recent incident reports</h2>
+          <div id="recent-incidents"></div>
+        </article>
+      </div>
+      <section class="panel table-panel" id="events-view" hidden>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Event</th>
+                <th>Host</th>
+                <th>Account</th>
+                <th>Source</th>
+                <th><span class="visually-hidden">Action</span></th>
+              </tr>
+            </thead>
+            <tbody id="event-rows"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button id="events-prev">Previous</button
+          ><span id="events-page"></span
+          ><button id="events-next">Next</button>
+        </div>
+      </section>
+      <section id="rules-view" hidden>
+        <div id="coverage-panel" hidden></div>
+        <div id="rule-cards" class="rule-grid"></div>
+      </section>
+      <section id="other-view" hidden></section>
     </main>
-    <dialog id="investigation">
+    <dialog id="investigation" aria-labelledby="dialog-title">
       <div class="dialog-heading">
         <h2 id="dialog-title">Investigation</h2>
         <button id="close-dialog" aria-label="Close investigation">
