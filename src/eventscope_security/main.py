@@ -45,7 +45,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _run(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="EventScope-Security — See what others don't.")
+    parser = argparse.ArgumentParser(
+        description="EventScope-Security: spot suspicious activity and investigate alerts."
+    )
     parser.add_argument("--version", action="version", version=f"EventScope-Security {__version__}")
     action = parser.add_mutually_exclusive_group()
     action.add_argument(

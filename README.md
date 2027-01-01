@@ -1,37 +1,61 @@
-# EventScope-Security | Investigating suspicious activity on Windows
+<p align="center">
+  <img src="docs/assets/banner.png" alt="EventScope-Security: spot suspicious activity and investigate related alerts in one case" width="100%">
+</p>
 
-I built EventScope in **Python** to help me answer a question that comes up when reviewing login activity. After several failed attempts, did anyone actually get in?
+<p align="center">
+  <a href="https://github.com/writchcraft/EventScope-Security/actions/workflows/tests.yml"><img src="https://github.com/writchcraft/EventScope-Security/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/writchcraft/EventScope-Security/releases"><img src="https://img.shields.io/github/v/release/writchcraft/EventScope-Security?include_prereleases&label=release&color=0d7c8c" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/python-3.12%2B-101b2b" alt="Python 3.12 or newer">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-101b2b" alt="MIT licence"></a>
+</p>
 
-[Release candidate v1.0.0rc2](https://github.com/writchcraft/EventScope-Security/releases/tag/v1.0.0rc2) · [Open a case](#how-i-investigate-several-alerts-together) · [Review ATT&CK coverage](#what-do-the-rules-cover) · [Install](#install)
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#try-a-synthetic-investigation">Try the demo</a> ·
+  <a href="docs/detection_logic.md">Detection rules</a> ·
+  <a href="docs/dashboard.md">Dashboard</a> ·
+  <a href="docs/release_checklist.md">What I tested</a>
+</p>
 
-In one [sample log](sample_logs/linux/suspicious/brute_force.txt), five failed SSH logins are followed by a successful one. EventScope flags both the repeated failures and the successful login that followed. I'd check the account, source address and timing with the owner before deciding whether someone broke in.
+EventScope collects Windows and Linux logs, flags suspicious activity and gives you a local dashboard to investigate it. I built it in **Python** to answer a question that comes up when reviewing sign-ins: after several failed attempts, did anyone actually get in?
 
-![EventScope dashboard with 27 synthetic events, nine alerts and three saved incidents](screenshots/lab-overview.png)
+![EventScope overview showing 11 failed sign-ins, nine open alerts and the latest detections](screenshots/lab-overview.png)
 
-*I used the [demo script](scripts/seed_demo.py) to load fictional activity. The nine alerts are leads to review. Several can come from the same sequence of events.*
+<sub>Screenshots use fictional activity from the [demo script](scripts/seed_demo.py). Several alerts can come from the same sequence of events.</sub>
 
-[Try the demo](#try-a-synthetic-investigation) · [Read a sample investigation](incident_reports/) · [See what I tested](docs/release_checklist.md)
+## Features
 
-## How I investigate several alerts together
+| Area | What it does |
+| --- | --- |
+| **Collection** | Reads Windows Event Log records and Linux authentication logs, and picks up where it stopped after a restart. |
+| **Detection** | Applies 25 YAML rules, including patterns across several events or accounts. |
+| **Cases** | Groups related alerts with notes, status changes and a history of each update. |
+| **Reports** | Saves an incident with its evidence and exports it as HTML, JSON or CSV. |
+| **ATT&CK coverage** | Shows which attacker techniques the rules look for, and which rules have no mapping. |
+| **File integrity** | Compares files with a baseline you approved, using SHA-256 fingerprints. |
 
-In the sample SSH log, five failed logins and a successful one trigger separate alerts. I built **Investigation Cases** so I can review those alerts together, record what I've checked and come back to the same evidence later.
+Everything runs on your own machine. EventScope never blocks accounts or changes the systems it watches.
+
+## Investigate related alerts together
+
+In the sample SSH log, five failed logins and a successful one trigger separate alerts. I built **Cases** so I can review those alerts together, record what I've checked and come back to the same evidence later.
 
 ![Synthetic SSH investigation with two linked alerts, an analyst note and a status change](screenshots/cases.png)
 
-1. Choose **Synthetic lab data**, open **Investigation Cases** and select **New case**.
+1. Choose **Synthetic lab data**, open **Cases** and select **New case**.
 2. Give the case a title, select related alerts, then enter your name and an opening note. Select an alert in the saved case to review its underlying events.
 3. Add a note when you move the case to investigating, resolved, false positive or closed. The activity log keeps the author label, timestamp and status of each update.
-4. Select **Save incident snapshot** to preserve this revision in **Incident Reports**. You can export it as HTML, JSON or CSV. Subsequent case edits leave the snapshot unchanged.
+4. Select **Save incident snapshot** to preserve this revision in **Incident reports**. You can export it as HTML, JSON or CSV. Subsequent case edits leave the snapshot unchanged.
 
-For a quick walkthrough, select **Repeated authentication failures** and **Success after repeated failures** for the same `linux-lab` host. The two alerts share evidence. Open each one and compare the account and timestamps before writing a conclusion. In **ATT&CK Coverage**, you can see why the failed attempts map to T1110 while the successful sign-in alone doesn't establish credential theft.
+For a quick walkthrough, select **Repeated authentication failures** and **Success after repeated failures** for the same `linux-lab` host. The two alerts share evidence. Open each one and compare the account and timestamps before writing a conclusion. In **ATT&CK coverage**, you can see why the failed attempts map to T1110 while the successful sign-in alone doesn't establish credential theft.
 
 I used [FastAPI and SQLAlchemy](src/eventscope_security/api/cases.py) to store cases in SQLite. Updating one leaves the original alert statuses alone. The API rejects outdated edits and keeps lab evidence separate from real activity.
 
 The dashboard offers the latest 1,000 alerts in the selected evidence mode. Choose up to 100 when you open the case. That selection stays fixed. Analyst names are self-reported in this single-user tool. A closed case exports as resolved, with its original status in the report summary. The snapshot includes up to 16,000 characters of activity and rejects longer histories.
 
-## What do the rules cover?
+## See what the rules cover
 
-I added an **ATT&CK Coverage** view to see which behaviours my detection rules look for. MITRE ATT&CK gives common techniques an identifier so I can trace a rule back to the behaviour it describes.
+I added an **ATT&CK coverage** view to see which behaviours my detection rules look for. MITRE ATT&CK gives common techniques an identifier so I can trace a rule back to the behaviour it describes.
 
 ![ATT&CK dashboard showing five techniques, ten mapped rules and fifteen rules to review](screenshots/coverage.png)
 
@@ -41,7 +65,7 @@ The dashboard reads the [rule catalogue](src/eventscope_security/rule_catalog/de
 
 The counts describe the rules in the catalogue. They don't measure the percentage of attacks EventScope can detect. The [release checklist](docs/release_checklist.md) separates synthetic tests from checks on a real Windows host.
 
-## How I turned logs into alerts
+## How logs become alerts
 
 1. **Python** reads Windows Event Log records and Linux log files. I gave them a [common format](docs/event_schema.md) and put the times in UTC so I could compare events from different sources.
 2. I put the **25 detection rules** in [YAML](docs/detection_logic.md), a text format that lets me change a threshold without rewriting the Python code. The rules can look for patterns across events, including attempts against several accounts.
@@ -95,7 +119,7 @@ previous demonstration. It creates disposable file-change evidence; it reads no
 real authentication logs. Linux equivalents and a recruiter walkthrough are in
 [the demonstration guide](docs/demonstration.md).
 
-[Browse the three sample investigations](incident_reports/) or [see an exported HTML report](screenshots/incident-report-html.jpg).
+[Browse the three sample investigations](incident_reports/) or [see an exported HTML report](screenshots/incident-report.png).
 
 ## Architecture
 
