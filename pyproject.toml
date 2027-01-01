@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eventscope-security"
-version = "1.0.0rc2"
+version = "1.0.0rc3"
 description = "Spot suspicious activity and investigate related alerts in one case."
 readme = "README.md"
 requires-python = ">=3.12"

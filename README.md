@@ -76,7 +76,7 @@ I also added [file monitoring](docs/file_integrity.md). EventScope calculates a 
 
 ## What I tested
 
-**Version 1.0.0rc2 is a release candidate.** I tested live collection on Windows 11, including successful sign-ins (4624), failed sign-ins (4625) and special privileges assigned at sign-in (4672). I also checked that restarting preserved the last collection position.
+**Version 1.0.0rc3 is a release candidate.** I tested live collection on Windows 11, including successful sign-ins (4624), failed sign-ins (4625) and special privileges assigned at sign-in (4672). I also checked that restarting preserved the last collection position.
 
 Automated tests cover examples that should and shouldn't trigger each rule. Native Windows 10 collection, remote login sequences with a real source IP and long-running operation still need testing. Linux collection is experimental. The [verification notes](docs/native_auth_verification.md) explain the difference between replaying samples and reading live logs.
 
