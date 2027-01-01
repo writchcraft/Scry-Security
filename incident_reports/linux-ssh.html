@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>Suspected SSH brute-force activity · EventScope-Security</title><style>body{font:15px/1.6 system-ui,sans-serif;max-width:1100px;margin:40px auto;padding:0 24px;color:#17213b;background:#f7f8fc}header{border-bottom:3px solid #7664c5;padding-bottom:20px}h1{font-size:30px}h2{margin-top:32px;color:#463975}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #ccd0de;padding:9px;text-align:left;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9ebf3;padding:20px;font-size:11px}.label{font-weight:700;letter-spacing:2px;color:#6552a1}.note{background:#e9e5f5;padding:15px}@media print{body{margin:0;background:white}details{display:block}}</style></head><body><header><p class="label">SYNTHETIC LAB INVESTIGATION</p><h1>Suspected SSH brute-force activity</h1><p>EventScope-Security · See what others don't.</p><p>Incident da8876c9-88ab-4bd5-9413-ff819265a6c4<br>Created 2026-11-01T20:10:48.436116+00:00 · Status investigating<br>Analyst: Synthetic lab author</p></header><h2>Incident summary</h2><p>Five SSH password failures are followed by an accepted password for the same account and source.</p><p class="note">Rule matches identify suspicious activity; they do not confirm compromise.</p><h2>Affected scope</h2><ul><li>Hosts: linux-lab</li><li>Operating systems: linux</li><li>Accounts: alice</li><li>Source addresses: 192.0.2.10</li><li>Destination addresses: Unavailable</li></ul><h2>Observed evidence</h2><ul><li>6 supporting events retained from 2 alert(s).</li><li>Event times span 2026-10-31T10:30:00+00:00 to 2026-10-31T10:30:05+00:00.</li><li>ES-AUTH-003: 6 supporting event(s); status new.</li><li>ES-AUTH-001: 5 supporting event(s); status new.</li></ul><h2>Analyst interpretation</h2><p>The sequence warrants investigation. It does not establish hostile access; check whether the account owner or an authorised lab exercise explains the activity.</p><h2>Detection context</h2><p>No additional host-policy context was recorded for these detections.</p><h2>Possible false positives</h2><ul><li>Expired credentials, user mistakes, and authorised testing can explain this pattern.</li></ul><h2>Recommended defensive actions</h2><ul><li>Validate with the owner; apply rate limiting and review account protection if unauthorised.</li></ul><h2>ATT&amp;CK references</h2><ul><li>T1110</li></ul><h2>UTC event timeline</h2><table><thead><tr><th>Time</th><th>Host</th><th>OS</th><th>Event</th><th>Account</th><th>Source</th></tr></thead><tbody><tr><td>2026-10-31T10:30:00+00:00</td><td>linux-lab</td><td>linux</td><td>authentication_failure</td><td>alice</td><td>192.0.2.10</td></tr><tr><td>2026-10-31T10:30:01+00:00</td><td>linux-lab</td><td>linux</td><td>authentication_failure</td><td>alice</td><td>192.0.2.10</td></tr><tr><td>2026-10-31T10:30:02+00:00</td><td>linux-lab</td><td>linux</td><td>authentication_failure</td><td>alice</td><td>192.0.2.10</td></tr><tr><td>2026-10-31T10:30:03+00:00</td><td>linux-lab</td><td>linux</td><td>authentication_failure</td><td>alice</td><td>192.0.2.10</td></tr><tr><td>2026-10-31T10:30:04+00:00</td><td>linux-lab</td><td>linux</td><td>authentication_failure</td><td>alice</td><td>192.0.2.10</td></tr><tr><td>2026-10-31T10:30:05+00:00</td><td>linux-lab</td><td>linux</td><td>authentication_success</td><td>alice</td><td>192.0.2.10</td></tr></tbody></table><h2>Retained evidence</h2><details><summary>Native and normalised event snapshots</summary><pre>[
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>Suspected SSH brute-force activity · EventScope-Security</title><style>*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#15243a;font:15px/1.6 'Segoe UI',system-ui,sans-serif}header{background:#0a111b;color:#e7effb;padding:34px max(28px,calc(50% - 500px)) 30px;border-bottom:4px solid #43d6e9}main{max-width:1056px;margin:0 auto;padding:12px 28px 48px}header p{margin:0;color:#b4c4d9}header .brand{color:#e7effb;font-size:17px}h1{margin:22px 0 10px;font-size:30px;line-height:1.25}h2{margin:32px 0 8px;font-size:19px}h3{font-size:15px}.label{display:inline-block;margin-top:18px;padding:2px 12px;border-radius:20px;background:#402e25;color:#ffbd73;font-weight:600}.note{background:#fff;border:1px solid #cbd7e5;border-radius:8px;padding:14px 18px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{border-bottom:1px solid #d6e0ec;padding:9px 12px;text-align:left;overflow-wrap:anywhere}th{background:#dfe8f2}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #cbd7e5;border-radius:8px;padding:18px;font:12px/1.5 Consolas,monospace}summary{cursor:pointer}@media print{body{background:#fff}header{print-color-adjust:exact}}</style></head><body><header><p class="brand"><strong>EventScope</strong>-Security</p><h1>Suspected SSH brute-force activity</h1><p>Incident 7ff2812f-84a8-4133-90d9-1525f2b06827<br>Created 2027-01-01T21:24:40.229228+00:00 · Status investigating<br>Analyst: Synthetic lab author</p><p class="label">Synthetic lab investigation</p></header><main><h2>Incident summary</h2><p>Five SSH password failures are followed by an accepted password for the same account and source.</p><p class="note">Rule matches identify suspicious activity; they do not confirm compromise.</p><h2>Affected scope</h2><ul><li>Hosts: linux-lab</li><li>Operating systems: linux</li><li>Accounts: alice</li><li>Source addresses: 192.0.2.10</li><li>Destination addresses: Unavailable</li></ul><h2>Observed evidence</h2><ul><li>6 supporting events retained from 2 alert(s).</li><li>Event times span 2026-10-31T10:30:00+00:00 to 2026-10-31T10:30:05+00:00.</li><li>ES-AUTH-003: 6 supporting event(s); status new.</li><li>ES-AUTH-001: 5 supporting event(s); status new.</li></ul><h2>Analyst interpretation</h2><p>The sequence warrants investigation. It does not establish hostile access; check whether the account owner or an authorised lab exercise explains the activity.</p><h2>Detection context</h2><p>No additional host-policy context was recorded for these detections.</p><h2>Possible false positives</h2><ul><li>Expired credentials, user mistakes, and authorised testing can explain this pattern.</li></ul><h2>Recommended defensive actions</h2><ul><li>Validate with the owner; apply rate limiting and review account protection if unauthorised.</li></ul><h2>ATT&amp;CK references</h2><ul><li>T1110</li></ul><h2>Event timeline (UTC)</h2><div class="scroll"><table><thead><tr><th>Time</th><th>Host</th><th>OS</th><th>Event</th><th>Account</th><th>Source</th></tr></thead><tbody><tr><td>2026-10-31T10:30:00+00:00</td><td>linux-lab</td><td>linux</td><td>authentication_failure</td><td>alice</td><td>192.0.2.10</td></tr><tr><td>2026-10-31T10:30:01+00:00</td><td>linux-lab</td><td>linux</td><td>authentication_failure</td><td>alice</td><td>192.0.2.10</td></tr><tr><td>2026-10-31T10:30:02+00:00</td><td>linux-lab</td><td>linux</td><td>authentication_failure</td><td>alice</td><td>192.0.2.10</td></tr><tr><td>2026-10-31T10:30:03+00:00</td><td>linux-lab</td><td>linux</td><td>authentication_failure</td><td>alice</td><td>192.0.2.10</td></tr><tr><td>2026-10-31T10:30:04+00:00</td><td>linux-lab</td><td>linux</td><td>authentication_failure</td><td>alice</td><td>192.0.2.10</td></tr><tr><td>2026-10-31T10:30:05+00:00</td><td>linux-lab</td><td>linux</td><td>authentication_success</td><td>alice</td><td>192.0.2.10</td></tr></tbody></table></div><h2>Retained evidence</h2><details><summary>Native and normalised event snapshots</summary><pre>[
   {
     &quot;schema_version&quot;: 1,
-    &quot;event_id&quot;: &quot;109c454a-17d9-48b3-adec-55b83e443d25&quot;,
+    &quot;event_id&quot;: &quot;370ff1ce-87ba-493d-b422-ff144429118c&quot;,
     &quot;timestamp&quot;: &quot;2026-10-31T10:30:00Z&quot;,
-    &quot;ingested_at&quot;: &quot;2026-11-01T20:10:48.362021Z&quot;,
+    &quot;ingested_at&quot;: &quot;2027-01-01T21:24:40.102109Z&quot;,
     &quot;operating_system&quot;: &quot;linux&quot;,
     &quot;hostname&quot;: &quot;linux-lab&quot;,
     &quot;username&quot;: &quot;alice&quot;,
@@ -34,9 +34,9 @@
   },
   {
     &quot;schema_version&quot;: 1,
-    &quot;event_id&quot;: &quot;e426f48e-901d-49aa-ac45-d288f9d0cd30&quot;,
+    &quot;event_id&quot;: &quot;118c91f4-024d-4492-9723-a6bb79f6c836&quot;,
     &quot;timestamp&quot;: &quot;2026-10-31T10:30:01Z&quot;,
-    &quot;ingested_at&quot;: &quot;2026-11-01T20:10:48.362021Z&quot;,
+    &quot;ingested_at&quot;: &quot;2027-01-01T21:24:40.103106Z&quot;,
     &quot;operating_system&quot;: &quot;linux&quot;,
     &quot;hostname&quot;: &quot;linux-lab&quot;,
     &quot;username&quot;: &quot;alice&quot;,
@@ -67,9 +67,9 @@
   },
   {
     &quot;schema_version&quot;: 1,
-    &quot;event_id&quot;: &quot;6f6947f8-1868-40fd-985e-b0c5f19590ad&quot;,
+    &quot;event_id&quot;: &quot;44802d48-3257-4b3e-aaec-ac1fc46a7845&quot;,
     &quot;timestamp&quot;: &quot;2026-10-31T10:30:02Z&quot;,
-    &quot;ingested_at&quot;: &quot;2026-11-01T20:10:48.363022Z&quot;,
+    &quot;ingested_at&quot;: &quot;2027-01-01T21:24:40.103106Z&quot;,
     &quot;operating_system&quot;: &quot;linux&quot;,
     &quot;hostname&quot;: &quot;linux-lab&quot;,
     &quot;username&quot;: &quot;alice&quot;,
@@ -100,9 +100,9 @@
   },
   {
     &quot;schema_version&quot;: 1,
-    &quot;event_id&quot;: &quot;ed454417-f701-47f9-9860-a5b2ea7d311a&quot;,
+    &quot;event_id&quot;: &quot;bb5ece23-ee13-4876-9eed-033f7233884a&quot;,
     &quot;timestamp&quot;: &quot;2026-10-31T10:30:03Z&quot;,
-    &quot;ingested_at&quot;: &quot;2026-11-01T20:10:48.363022Z&quot;,
+    &quot;ingested_at&quot;: &quot;2027-01-01T21:24:40.103106Z&quot;,
     &quot;operating_system&quot;: &quot;linux&quot;,
     &quot;hostname&quot;: &quot;linux-lab&quot;,
     &quot;username&quot;: &quot;alice&quot;,
@@ -133,9 +133,9 @@
   },
   {
     &quot;schema_version&quot;: 1,
-    &quot;event_id&quot;: &quot;efeb5f67-8fc1-4101-a70b-9d459f075c4c&quot;,
+    &quot;event_id&quot;: &quot;513bb781-3a8f-4217-a6e9-3e57320b0a95&quot;,
     &quot;timestamp&quot;: &quot;2026-10-31T10:30:04Z&quot;,
-    &quot;ingested_at&quot;: &quot;2026-11-01T20:10:48.363022Z&quot;,
+    &quot;ingested_at&quot;: &quot;2027-01-01T21:24:40.103106Z&quot;,
     &quot;operating_system&quot;: &quot;linux&quot;,
     &quot;hostname&quot;: &quot;linux-lab&quot;,
     &quot;username&quot;: &quot;alice&quot;,
@@ -166,9 +166,9 @@
   },
   {
     &quot;schema_version&quot;: 1,
-    &quot;event_id&quot;: &quot;75276926-8296-42d7-8532-f68c76401c1f&quot;,
+    &quot;event_id&quot;: &quot;e0ac819f-1f39-4502-823b-95f5deb19640&quot;,
     &quot;timestamp&quot;: &quot;2026-10-31T10:30:05Z&quot;,
-    &quot;ingested_at&quot;: &quot;2026-11-01T20:10:48.363022Z&quot;,
+    &quot;ingested_at&quot;: &quot;2027-01-01T21:24:40.103106Z&quot;,
     &quot;operating_system&quot;: &quot;linux&quot;,
     &quot;hostname&quot;: &quot;linux-lab&quot;,
     &quot;username&quot;: &quot;alice&quot;,
@@ -197,4 +197,4 @@
     &quot;context&quot;: {},
     &quot;synthetic&quot;: true
   }
-]</pre></details></body></html>
+]</pre></details></main></body></html>

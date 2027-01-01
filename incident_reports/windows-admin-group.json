@@ -1,7 +1,7 @@
 {
   "report_version": 1,
-  "incident_id": "c4055c81-4f96-45b1-9bf2-309a6f41da5e",
-  "created_at": "2026-11-01T20:10:48.821143Z",
+  "incident_id": "91798a01-38cb-4bb7-8daf-e4f87aa78a32",
+  "created_at": "2027-01-01T21:24:40.775501Z",
   "title": "Windows privileged-group membership review",
   "summary": "A synthetic 4732 record adds a member SID to the built-in Administrators group.",
   "analyst": "Synthetic lab author",
@@ -20,7 +20,7 @@
   "destination_addresses": [],
   "alerts": [
     {
-      "finding_id": "6c481943-f2a9-59b6-b038-cd91dc7cfa13",
+      "finding_id": "b782479f-01e5-59f6-8b76-a0522490a814",
       "rule_id": "ES-ACCOUNT-001",
       "name": "Built-in Administrators membership added",
       "description": "A member was added to the Windows built-in Administrators group; verify authorisation.",
@@ -31,7 +31,7 @@
       "username": "S-1-5-21-123-1001",
       "source_ip": null,
       "event_ids": [
-        "f3611ee6-1359-4c54-bd90-a28c6f5c5b8e"
+        "4a7f01fd-41a1-446b-8d52-65a040918b4e"
       ],
       "evidence_count": 1,
       "mitre_techniques": [
@@ -43,19 +43,19 @@
       "synthetic": true,
       "context": {},
       "assessment": "Suspicious activity requiring investigation; compromise is not confirmed.",
-      "alert_id": "41c027cd-7534-5f7d-b2d1-00ba859fa5f3",
+      "alert_id": "6c0253cc-c51e-5c38-9ebb-3fe9e5e6b186",
       "revision": 1,
       "status": "new",
-      "updated_at": "2026-11-01T20:10:48.807034Z",
+      "updated_at": "2027-01-01T21:24:40.752742Z",
       "history": []
     }
   ],
   "timeline": [
     {
       "schema_version": 1,
-      "event_id": "f3611ee6-1359-4c54-bd90-a28c6f5c5b8e",
+      "event_id": "4a7f01fd-41a1-446b-8d52-65a040918b4e",
       "timestamp": "2026-10-31T11:30:10Z",
-      "ingested_at": "2026-11-01T20:10:48.773822Z",
+      "ingested_at": "2027-01-01T21:24:40.690768Z",
       "operating_system": "windows",
       "hostname": "windows-lab",
       "username": "S-1-5-21-123-1001",

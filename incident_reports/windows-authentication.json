@@ -1,7 +1,7 @@
 {
   "report_version": 1,
-  "incident_id": "d3c3f384-5520-4612-9410-136dce5575b8",
-  "created_at": "2026-11-01T20:10:48.631529Z",
+  "incident_id": "32e36933-b9b4-4bf6-9151-bcfb4564b5a4",
+  "created_at": "2027-01-01T21:24:40.506956Z",
   "title": "Suspicious Windows authentication sequence",
   "summary": "Five Windows failed logons are followed by a successful network logon for the same account and source.",
   "analyst": "Synthetic lab author",
@@ -22,7 +22,7 @@
   "destination_addresses": [],
   "alerts": [
     {
-      "finding_id": "c571f810-f595-562e-92c7-e39c7149a0bf",
+      "finding_id": "52332758-d828-5c48-b292-c97d1d3744ec",
       "rule_id": "ES-AUTH-003",
       "name": "Success after repeated failures",
       "description": "Successful authentication follows five failures for the same source and account.",
@@ -33,12 +33,12 @@
       "username": "alice",
       "source_ip": "192.0.2.11",
       "event_ids": [
-        "e1181245-35fc-48ea-acbb-33838dabe384",
-        "f344c2db-c61a-4f95-b80c-d298e724cf2b",
-        "cec87cca-c3dd-438e-acba-c0e56c4fb784",
-        "03137ecb-b7d0-4e0f-852a-63726b99e60e",
-        "9a573abb-be15-4e2b-9c2a-2e06a9223384",
-        "e1ac3123-3531-47b1-bf18-9c933d0531e7"
+        "53471d2c-e58d-4496-a092-403f30737943",
+        "1eeed09b-e8ab-4b6c-a70c-27e84eef7e2a",
+        "7aa42352-6f59-45f9-bc87-71a5cd3e4a69",
+        "708c0f81-d44c-44ec-9462-400dd7b5688b",
+        "3ce204e5-dca2-4179-916d-4cb5d1f23748",
+        "8168206e-b3e3-421a-afa0-1d495eb80c84"
       ],
       "evidence_count": 6,
       "mitre_techniques": [],
@@ -48,14 +48,14 @@
       "synthetic": true,
       "context": {},
       "assessment": "Suspicious activity requiring investigation; compromise is not confirmed.",
-      "alert_id": "e9ff0e91-e1fa-5606-8cff-f7689ea33315",
+      "alert_id": "0dc107fa-65cd-55a1-8afe-a858b81934aa",
       "revision": 1,
       "status": "new",
-      "updated_at": "2026-11-01T20:10:48.617210Z",
+      "updated_at": "2027-01-01T21:24:40.480372Z",
       "history": []
     },
     {
-      "finding_id": "4c50e8e1-0487-5707-970b-c9ff6922be47",
+      "finding_id": "e1271872-0d57-5100-9c89-f173d6cee49c",
       "rule_id": "ES-AUTH-001",
       "name": "Repeated authentication failures",
       "description": "Five failures for one source and account within five minutes.",
@@ -66,11 +66,11 @@
       "username": "alice",
       "source_ip": "192.0.2.11",
       "event_ids": [
-        "e1181245-35fc-48ea-acbb-33838dabe384",
-        "f344c2db-c61a-4f95-b80c-d298e724cf2b",
-        "cec87cca-c3dd-438e-acba-c0e56c4fb784",
-        "03137ecb-b7d0-4e0f-852a-63726b99e60e",
-        "9a573abb-be15-4e2b-9c2a-2e06a9223384"
+        "53471d2c-e58d-4496-a092-403f30737943",
+        "1eeed09b-e8ab-4b6c-a70c-27e84eef7e2a",
+        "7aa42352-6f59-45f9-bc87-71a5cd3e4a69",
+        "708c0f81-d44c-44ec-9462-400dd7b5688b",
+        "3ce204e5-dca2-4179-916d-4cb5d1f23748"
       ],
       "evidence_count": 5,
       "mitre_techniques": [
@@ -82,19 +82,19 @@
       "synthetic": true,
       "context": {},
       "assessment": "Suspicious activity requiring investigation; compromise is not confirmed.",
-      "alert_id": "04d14379-09be-5adb-a163-c0787adc494f",
+      "alert_id": "d89b933c-7f98-58ea-94c2-6988b7356d92",
       "revision": 1,
       "status": "new",
-      "updated_at": "2026-11-01T20:10:48.614695Z",
+      "updated_at": "2027-01-01T21:24:40.475991Z",
       "history": []
     }
   ],
   "timeline": [
     {
       "schema_version": 1,
-      "event_id": "e1181245-35fc-48ea-acbb-33838dabe384",
+      "event_id": "53471d2c-e58d-4496-a092-403f30737943",
       "timestamp": "2026-10-31T11:30:00Z",
-      "ingested_at": "2026-11-01T20:10:48.569623Z",
+      "ingested_at": "2027-01-01T21:24:40.408849Z",
       "operating_system": "windows",
       "hostname": "windows-lab",
       "username": "alice",
@@ -123,9 +123,9 @@
     },
     {
       "schema_version": 1,
-      "event_id": "f344c2db-c61a-4f95-b80c-d298e724cf2b",
+      "event_id": "1eeed09b-e8ab-4b6c-a70c-27e84eef7e2a",
       "timestamp": "2026-10-31T11:30:01Z",
-      "ingested_at": "2026-11-01T20:10:48.569623Z",
+      "ingested_at": "2027-01-01T21:24:40.408849Z",
       "operating_system": "windows",
       "hostname": "windows-lab",
       "username": "alice",
@@ -154,9 +154,9 @@
     },
     {
       "schema_version": 1,
-      "event_id": "cec87cca-c3dd-438e-acba-c0e56c4fb784",
+      "event_id": "7aa42352-6f59-45f9-bc87-71a5cd3e4a69",
       "timestamp": "2026-10-31T11:30:02Z",
-      "ingested_at": "2026-11-01T20:10:48.569623Z",
+      "ingested_at": "2027-01-01T21:24:40.408849Z",
       "operating_system": "windows",
       "hostname": "windows-lab",
       "username": "alice",
@@ -185,9 +185,9 @@
     },
     {
       "schema_version": 1,
-      "event_id": "03137ecb-b7d0-4e0f-852a-63726b99e60e",
+      "event_id": "708c0f81-d44c-44ec-9462-400dd7b5688b",
       "timestamp": "2026-10-31T11:30:03Z",
-      "ingested_at": "2026-11-01T20:10:48.569623Z",
+      "ingested_at": "2027-01-01T21:24:40.408849Z",
       "operating_system": "windows",
       "hostname": "windows-lab",
       "username": "alice",
@@ -216,9 +216,9 @@
     },
     {
       "schema_version": 1,
-      "event_id": "9a573abb-be15-4e2b-9c2a-2e06a9223384",
+      "event_id": "3ce204e5-dca2-4179-916d-4cb5d1f23748",
       "timestamp": "2026-10-31T11:30:04Z",
-      "ingested_at": "2026-11-01T20:10:48.569623Z",
+      "ingested_at": "2027-01-01T21:24:40.408849Z",
       "operating_system": "windows",
       "hostname": "windows-lab",
       "username": "alice",
@@ -247,9 +247,9 @@
     },
     {
       "schema_version": 1,
-      "event_id": "e1ac3123-3531-47b1-bf18-9c933d0531e7",
+      "event_id": "8168206e-b3e3-421a-afa0-1d495eb80c84",
       "timestamp": "2026-10-31T11:30:05Z",
-      "ingested_at": "2026-11-01T20:10:48.569623Z",
+      "ingested_at": "2027-01-01T21:24:40.409758Z",
       "operating_system": "windows",
       "hostname": "windows-lab",
       "username": "alice",

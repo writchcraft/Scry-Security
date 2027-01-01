@@ -1,7 +1,7 @@
 {
   "report_version": 1,
-  "incident_id": "da8876c9-88ab-4bd5-9413-ff819265a6c4",
-  "created_at": "2026-11-01T20:10:48.436116Z",
+  "incident_id": "7ff2812f-84a8-4133-90d9-1525f2b06827",
+  "created_at": "2027-01-01T21:24:40.229228Z",
   "title": "Suspected SSH brute-force activity",
   "summary": "Five SSH password failures are followed by an accepted password for the same account and source.",
   "analyst": "Synthetic lab author",
@@ -22,7 +22,7 @@
   "destination_addresses": [],
   "alerts": [
     {
-      "finding_id": "ec8c591c-92ed-55b3-9a10-398933d663e3",
+      "finding_id": "c1b0be23-f4a9-55d4-9e38-9d9e964cf938",
       "rule_id": "ES-AUTH-003",
       "name": "Success after repeated failures",
       "description": "Successful authentication follows five failures for the same source and account.",
@@ -33,12 +33,12 @@
       "username": "alice",
       "source_ip": "192.0.2.10",
       "event_ids": [
-        "109c454a-17d9-48b3-adec-55b83e443d25",
-        "e426f48e-901d-49aa-ac45-d288f9d0cd30",
-        "6f6947f8-1868-40fd-985e-b0c5f19590ad",
-        "ed454417-f701-47f9-9860-a5b2ea7d311a",
-        "efeb5f67-8fc1-4101-a70b-9d459f075c4c",
-        "75276926-8296-42d7-8532-f68c76401c1f"
+        "370ff1ce-87ba-493d-b422-ff144429118c",
+        "118c91f4-024d-4492-9723-a6bb79f6c836",
+        "44802d48-3257-4b3e-aaec-ac1fc46a7845",
+        "bb5ece23-ee13-4876-9eed-033f7233884a",
+        "513bb781-3a8f-4217-a6e9-3e57320b0a95",
+        "e0ac819f-1f39-4502-823b-95f5deb19640"
       ],
       "evidence_count": 6,
       "mitre_techniques": [],
@@ -48,14 +48,14 @@
       "synthetic": true,
       "context": {},
       "assessment": "Suspicious activity requiring investigation; compromise is not confirmed.",
-      "alert_id": "29b7f761-aa1e-575a-800a-294bd7fc650b",
+      "alert_id": "cb391ff5-8080-548a-a17c-bdb031d1c050",
       "revision": 1,
       "status": "new",
-      "updated_at": "2026-11-01T20:10:48.419459Z",
+      "updated_at": "2027-01-01T21:24:40.207204Z",
       "history": []
     },
     {
-      "finding_id": "03cbdef8-295d-59cb-88eb-ea28299c7b91",
+      "finding_id": "3353fc6a-9db2-5414-99db-ce21d304517f",
       "rule_id": "ES-AUTH-001",
       "name": "Repeated authentication failures",
       "description": "Five failures for one source and account within five minutes.",
@@ -66,11 +66,11 @@
       "username": "alice",
       "source_ip": "192.0.2.10",
       "event_ids": [
-        "109c454a-17d9-48b3-adec-55b83e443d25",
-        "e426f48e-901d-49aa-ac45-d288f9d0cd30",
-        "6f6947f8-1868-40fd-985e-b0c5f19590ad",
-        "ed454417-f701-47f9-9860-a5b2ea7d311a",
-        "efeb5f67-8fc1-4101-a70b-9d459f075c4c"
+        "370ff1ce-87ba-493d-b422-ff144429118c",
+        "118c91f4-024d-4492-9723-a6bb79f6c836",
+        "44802d48-3257-4b3e-aaec-ac1fc46a7845",
+        "bb5ece23-ee13-4876-9eed-033f7233884a",
+        "513bb781-3a8f-4217-a6e9-3e57320b0a95"
       ],
       "evidence_count": 5,
       "mitre_techniques": [
@@ -82,19 +82,19 @@
       "synthetic": true,
       "context": {},
       "assessment": "Suspicious activity requiring investigation; compromise is not confirmed.",
-      "alert_id": "e38b75e1-7d0e-53a4-9163-93f299d3f3f7",
+      "alert_id": "e1712404-8036-5701-9ea8-3aa2727f18bf",
       "revision": 1,
       "status": "new",
-      "updated_at": "2026-11-01T20:10:48.416942Z",
+      "updated_at": "2027-01-01T21:24:40.203185Z",
       "history": []
     }
   ],
   "timeline": [
     {
       "schema_version": 1,
-      "event_id": "109c454a-17d9-48b3-adec-55b83e443d25",
+      "event_id": "370ff1ce-87ba-493d-b422-ff144429118c",
       "timestamp": "2026-10-31T10:30:00Z",
-      "ingested_at": "2026-11-01T20:10:48.362021Z",
+      "ingested_at": "2027-01-01T21:24:40.102109Z",
       "operating_system": "linux",
       "hostname": "linux-lab",
       "username": "alice",
@@ -125,9 +125,9 @@
     },
     {
       "schema_version": 1,
-      "event_id": "e426f48e-901d-49aa-ac45-d288f9d0cd30",
+      "event_id": "118c91f4-024d-4492-9723-a6bb79f6c836",
       "timestamp": "2026-10-31T10:30:01Z",
-      "ingested_at": "2026-11-01T20:10:48.362021Z",
+      "ingested_at": "2027-01-01T21:24:40.103106Z",
       "operating_system": "linux",
       "hostname": "linux-lab",
       "username": "alice",
@@ -158,9 +158,9 @@
     },
     {
       "schema_version": 1,
-      "event_id": "6f6947f8-1868-40fd-985e-b0c5f19590ad",
+      "event_id": "44802d48-3257-4b3e-aaec-ac1fc46a7845",
       "timestamp": "2026-10-31T10:30:02Z",
-      "ingested_at": "2026-11-01T20:10:48.363022Z",
+      "ingested_at": "2027-01-01T21:24:40.103106Z",
       "operating_system": "linux",
       "hostname": "linux-lab",
       "username": "alice",
@@ -191,9 +191,9 @@
     },
     {
       "schema_version": 1,
-      "event_id": "ed454417-f701-47f9-9860-a5b2ea7d311a",
+      "event_id": "bb5ece23-ee13-4876-9eed-033f7233884a",
       "timestamp": "2026-10-31T10:30:03Z",
-      "ingested_at": "2026-11-01T20:10:48.363022Z",
+      "ingested_at": "2027-01-01T21:24:40.103106Z",
       "operating_system": "linux",
       "hostname": "linux-lab",
       "username": "alice",
@@ -224,9 +224,9 @@
     },
     {
       "schema_version": 1,
-      "event_id": "efeb5f67-8fc1-4101-a70b-9d459f075c4c",
+      "event_id": "513bb781-3a8f-4217-a6e9-3e57320b0a95",
       "timestamp": "2026-10-31T10:30:04Z",
-      "ingested_at": "2026-11-01T20:10:48.363022Z",
+      "ingested_at": "2027-01-01T21:24:40.103106Z",
       "operating_system": "linux",
       "hostname": "linux-lab",
       "username": "alice",
@@ -257,9 +257,9 @@
     },
     {
       "schema_version": 1,
-      "event_id": "75276926-8296-42d7-8532-f68c76401c1f",
+      "event_id": "e0ac819f-1f39-4502-823b-95f5deb19640",
       "timestamp": "2026-10-31T10:30:05Z",
-      "ingested_at": "2026-11-01T20:10:48.363022Z",
+      "ingested_at": "2027-01-01T21:24:40.103106Z",
       "operating_system": "linux",
       "hostname": "linux-lab",
       "username": "alice",

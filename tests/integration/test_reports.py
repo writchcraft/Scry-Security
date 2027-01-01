@@ -54,7 +54,7 @@ def test_snapshot_persistence_and_exports(store):
     assert len(rows) == 6
     assert rows[0]["synthetic"] == "True"
     html = export_report(saved, "html")
-    assert "SYNTHETIC LAB INVESTIGATION" in html
+    assert "Synthetic lab investigation" in html
     assert "Observed evidence" in html and "Analyst interpretation" in html
     assert "Intent remains unconfirmed." in html
 

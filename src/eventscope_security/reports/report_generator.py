@@ -99,7 +99,7 @@ def export_report(report: IncidentReport, format: Literal["json", "csv", "html"]
         + "</tr>"
         for event in report.timeline
     )
-    label = "SYNTHETIC LAB INVESTIGATION" if report.synthetic else "SECURITY INVESTIGATION"
+    label = "Synthetic lab investigation" if report.synthetic else "Security investigation"
     evidence = escape(
         json.dumps(
             [event.model_dump(mode="json") for event in report.timeline],
@@ -113,19 +113,29 @@ def export_report(report: IncidentReport, format: Literal["json", "csv", "html"]
         '<meta http-equiv="Content-Security-Policy" '
         "content=\"default-src 'none'; style-src 'unsafe-inline'\">"
         f"<title>{escape(report.title)} · EventScope-Security</title>"
-        "<style>body{font:15px/1.6 system-ui,sans-serif;max-width:1100px;"
-        "margin:40px auto;padding:0 24px;color:#17213b;background:#f7f8fc}"
-        "header{border-bottom:3px solid #7664c5;padding-bottom:20px}"
-        "h1{font-size:30px}h2{margin-top:32px;color:#463975}table{border-collapse:collapse;width:100%;"
-        "font-size:12px}th,td{border:1px solid #ccd0de;padding:9px;"
-        "text-align:left;overflow-wrap:anywhere}"
-        "pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9ebf3;padding:20px;font-size:11px}"
-        ".label{font-weight:700;letter-spacing:2px;color:#6552a1}.note{background:#e9e5f5;padding:15px}"
-        "@media print{body{margin:0;background:white}details{display:block}}</style></head><body>"
-        f'<header><p class="label">{label}</p><h1>{escape(report.title)}</h1>'
-        f"<p>EventScope-Security · See what others don't.</p><p>Incident {report.incident_id}<br>"
+        "<style>*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#15243a;"
+        "font:15px/1.6 'Segoe UI',system-ui,sans-serif}"
+        "header{background:#0a111b;color:#e7effb;padding:34px max(28px,calc(50% - 500px)) 30px;"
+        "border-bottom:4px solid #43d6e9}"
+        "main{max-width:1056px;margin:0 auto;padding:12px 28px 48px}"
+        "header p{margin:0;color:#b4c4d9}header .brand{color:#e7effb;font-size:17px}"
+        "h1{margin:22px 0 10px;font-size:30px;line-height:1.25}"
+        "h2{margin:32px 0 8px;font-size:19px}h3{font-size:15px}"
+        ".label{display:inline-block;margin-top:18px;padding:2px 12px;border-radius:20px;"
+        "background:#402e25;color:#ffbd73;font-weight:600}"
+        ".note{background:#fff;border:1px solid #cbd7e5;border-radius:8px;padding:14px 18px}"
+        ".scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff;"
+        "font-size:13px}th,td{border-bottom:1px solid #d6e0ec;padding:9px 12px;text-align:left;"
+        "overflow-wrap:anywhere}th{background:#dfe8f2}"
+        "pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #cbd7e5;"
+        "border-radius:8px;padding:18px;font:12px/1.5 Consolas,monospace}summary{cursor:pointer}"
+        "@media print{body{background:#fff}header{print-color-adjust:exact}}</style></head><body>"
+        f'<header><p class="brand"><strong>EventScope</strong>-Security</p>'
+        f"<h1>{escape(report.title)}</h1>"
+        f"<p>Incident {report.incident_id}<br>"
         f"Created {report.created_at.isoformat()} · Status {escape(report.status.value)}<br>"
-        f"Analyst: {escape(report.analyst)}</p></header><h2>Incident summary</h2>"
+        f'Analyst: {escape(report.analyst)}</p><p class="label">{label}</p></header>'
+        "<main><h2>Incident summary</h2>"
         f'<p>{escape(report.summary)}</p><p class="note">{escape(report.assessment)}</p>'
         "<h2>Affected scope</h2>"
         + list_html(
@@ -157,11 +167,12 @@ def export_report(report: IncidentReport, format: Literal["json", "csv", "html"]
         + list_html(report.recommended_actions)
         + "<h2>ATT&amp;CK references</h2>"
         + list_html(report.mitre_techniques or ["No automatic mapping"])
-        + "<h2>UTC event timeline</h2><table><thead><tr><th>Time</th><th>Host</th><th>OS</th>"
+        + '<h2>Event timeline (UTC)</h2><div class="scroll"><table>'
+        "<thead><tr><th>Time</th><th>Host</th><th>OS</th>"
         "<th>Event</th><th>Account</th><th>Source</th></tr></thead><tbody>"
         + rows
-        + "</tbody></table>"
+        + "</tbody></table></div>"
         "<h2>Retained evidence</h2><details><summary>"
         "Native and normalised event snapshots</summary>"
-        f"<pre>{evidence}</pre></details></body></html>\n"
+        f"<pre>{evidence}</pre></details></main></body></html>\n"
     )
